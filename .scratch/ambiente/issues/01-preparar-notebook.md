@@ -24,4 +24,4 @@ Conferir a cadeia Android e a descoberta do mesmo aparelho pelo ADB e pelo Flutt
 
 Em um Bash novo, `flutter precache --android` concluiu e `flutter doctor -v` aprovou a cadeia Android e as licenças. O aviso sobre ferramentas de desktop Linux está fora do escopo do ticket.
 
-**Pendente:** no momento da verificação, o ADB não listava aparelhos e o Flutter listava Linux e Chrome. Após o pareamento pelo próprio telefone, conferir o S24 nas duas ferramentas com o cabo desconectado para concluir T-E01-01.
+O usuário confirmou o pareamento por código no terminal. Na conferência seguinte, o ADB descobriu o serviço de pareamento do S24 por Wi-Fi. A lista de aparelhos conectados ainda estava vazia, e o Flutter listava Linux e Chrome. Para concluir T-E01-01, conectar usando o endereço exibido na tela principal de depuração sem fio e verificar o aparelho nas duas ferramentas.
