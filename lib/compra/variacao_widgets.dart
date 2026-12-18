@@ -4,6 +4,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
 import 'decimal.dart';
+import 'seletor_unidade.dart';
 
 String? _gravar(void Function() acao) {
   try {
@@ -335,26 +336,10 @@ class _DetalhesState extends State<_Detalhes> {
                       ? 'Informe uma quantidade com até três casas decimais.'
                       : null,
                 ),
-                DropdownButtonFormField<String>(
-                  initialValue: unidade,
-                  decoration: const InputDecoration(labelText: 'Unidade'),
-                  items: [
-                    for (final u in {
-                      'un',
-                      'pacote',
-                      'caixa',
-                      'dúzia',
-                      'g',
-                      'kg',
-                      'ml',
-                      'L',
-                      unidade,
-                    })
-                      DropdownMenuItem(value: u, child: Text(u)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) unidade = v;
-                  },
+                SeletorUnidade(
+                  store: widget.store,
+                  sigla: unidade,
+                  aoEscolher: (v) => setState(() => unidade = v),
                 ),
                 TextFormField(
                   initialValue: marca,
