@@ -34,6 +34,8 @@ Executar com o dono do S24 uma única rodada física. Incluir a criação, renom
 
 No S24, conferir T-A03-01 em instalação limpa e modo avião com Wi-Fi desligado. Medir o tempo entre concluir a fala e exibir o texto na primeira captura e na repetição. Registrar o tamanho do pacote e do app antes/depois do primeiro uso. Ditar “Adiciona feijão”, corrigir e salvar como produto, ditar um nome de corredor, cancelar outro ditado e negar o microfone em nova tentativa. O dono do aparelho cuida das permissões e da rede. Registrar a precisão observada com fala natural em português.
 
+Rever no caixa uma variação sem preço e abrir seus detalhes para corrigir. Com soma de R$ 20 e pago de R$ 19, conferir a leitura acessível da diferença, confirmar e reabrir o app. A consulta deve mostrar somente uma compra e gasto de R$ 19. [T-H01-02](../../../docs/testes.md#t-h01-02)
+
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)
