@@ -61,6 +61,27 @@ class PercursoPage extends StatelessWidget {
   final ListasStore store;
   final int listaId;
 
+  Future<void> _duplicar(BuildContext context) async {
+    int? copia;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => NomeDialog(
+        titulo: 'Duplicar lista',
+        campo: 'Nome da nova loja ou filial',
+        salvar: (nome) => copia = store.duplicarLista(listaId, nome),
+      ),
+    );
+    final id = copia;
+    if (id != null && context.mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => PercursoPage(store: store, listaId: id),
+        ),
+      );
+    }
+  }
+
   Future<void> _excluir(BuildContext context, String nome) async {
     final apagar = await showDialog<bool>(
       context: context,
@@ -117,11 +138,14 @@ class PercursoPage extends StatelessWidget {
               tooltip: 'Opções da lista',
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'renomear', child: Text('Renomear lista')),
+                PopupMenuItem(value: 'duplicar', child: Text('Duplicar lista')),
                 PopupMenuItem(value: 'excluir', child: Text('Excluir lista')),
               ],
               onSelected: (acao) {
                 if (acao == 'excluir') {
                   _excluir(context, lista.nome);
+                } else if (acao == 'duplicar') {
+                  _duplicar(context);
                 } else {
                   showDialog<void>(
                     context: context,

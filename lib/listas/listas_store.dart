@@ -93,6 +93,37 @@ class ListasStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  int duplicarLista(int origem, String nome) {
+    late final int copia;
+    _alterar(() {
+      if (listaPorId(origem) == null) {
+        throw StateError('A lista de origem foi excluída.');
+      }
+      _db.execute('INSERT INTO listas(nome) VALUES (?)', [nome.trim()]);
+      copia = _db.lastInsertRowId;
+      _db.execute(
+        '''
+        INSERT INTO corredores(lista_id, nome, posicao)
+        SELECT ?, nome, posicao FROM corredores WHERE lista_id = ?
+      ''',
+        [copia, origem],
+      );
+      // A posição é única na filial e identifica inclusive corredores homônimos.
+      _db.execute(
+        '''
+        INSERT INTO vinculos(corredor_id, produto_id, posicao)
+        SELECT novo.id, v.produto_id, v.posicao
+        FROM corredores antigo
+        JOIN vinculos v ON v.corredor_id = antigo.id
+        JOIN corredores novo ON novo.lista_id = ? AND novo.posicao = antigo.posicao
+        WHERE antigo.lista_id = ?
+      ''',
+        [copia, origem],
+      );
+    });
+    return copia;
+  }
+
   void renomearLista(int id, String nome) {
     _db.execute('UPDATE listas SET nome = ? WHERE id = ?', [nome.trim(), id]);
     notifyListeners();
