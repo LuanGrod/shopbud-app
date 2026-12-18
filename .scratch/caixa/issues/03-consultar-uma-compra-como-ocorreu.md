@@ -1,6 +1,6 @@
 # H03 · Consultar uma compra como ocorreu
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [H01](01-confirmar-no-caixa-uma-unica-vez.md)
 
@@ -12,7 +12,7 @@ Como pessoa que faz compras, quero rever o que paguei mesmo depois de mudar meus
 
 ## Escopo e aceite
 
-- [ ] Ordenar compras por data com loja e valor pago. Abrir e expandir por corredor, com subtotal, produtos, variações, quantidades, unidades, preços e observações da época.
+- [x] Ordenar compras por data com loja e valor pago. Abrir e expandir por corredor, com subtotal, produtos, variações, quantidades, unidades, preços e observações da época.
 
 ## Como verificar
 
@@ -23,3 +23,9 @@ Como pessoa que faz compras, quero rever o que paguei mesmo depois de mudar meus
 ## Referências
 
 [Especificação](../spec.md#h03) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `a9bb0f3`. Consultas abre o histórico das compras confirmadas. O detalhe lê nomes, percurso, variações e centavos preservados no fechamento, incluindo soma e valor pago independentes. O cenário T-L03-02 finalizou na origem, iniciou pela duplicata e confirmou a ausência de quantidade, preço atual e histórico herdados.
+
+As revisões de aceite e qualidade pediram que o teste distinguisse data de ID. O commit `f1838d2` cobriu datas fora da ordem de inserção, posições dos corredores e marcas; a leitura de linhas em ordem compartilha a consulta do caixa. T-H03-01 verificou os dados após reabertura, correção do catálogo e exclusão do modelo. As tentativas de descartar ou editar a compra finalizada foram recusadas pela operação de domínio. Passaram os 51 testes no notebook, análise estática e formatação.
