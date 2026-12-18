@@ -4,6 +4,7 @@ import '../aparencia/tema.dart';
 import '../compra/decimal.dart';
 import '../compra/precos.dart';
 import '../listas/listas_store.dart';
+import 'gastos_page.dart';
 
 String dataHistorica(DateTime data) {
   String dois(int valor) => valor.toString().padLeft(2, '0');
@@ -22,6 +23,19 @@ class ConsultasPage extends StatelessWidget {
     body: FundoVidro(
       child: ListView(
         children: [
+          PainelVidro(
+            child: ListTile(
+              leading: const Icon(Icons.show_chart),
+              title: const Text('Dashboard de gastos'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => GastosPage(store: store),
+                ),
+              ),
+            ),
+          ),
           PainelVidro(
             child: ListTile(
               leading: const Icon(Icons.receipt_long),

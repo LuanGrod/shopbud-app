@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../compra/precos.dart';
+import '../consultas/periodo.dart';
 import 'nome_produto.dart';
 import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
 part '../caixa/caixa_store.dart';
 part '../consultas/historico_store.dart';
+part '../consultas/gastos_store.dart';
 part '../consultas/produtos_store.dart';
 part '../caixa/reaproveitamento.dart';
 part '../compra/compra_store.dart';
