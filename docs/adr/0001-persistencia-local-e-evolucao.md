@@ -17,3 +17,7 @@ Preferir Drift/SQLite como fonte persistente. Riverpod para refletir mudanças e
 Guardar amostras de cada esquema publicado. Atualizar cópias com modelo, ativa e histórico, reabrir e comparar os resultados pela interface. Migração interrompida deve permitir nova tentativa sem recriar a base vazia.
 
 [Fontes do projeto](../README.md) [Migrações do Drift](https://drift.simonbinder.eu/migrations/)
+
+## Aplicação no L01
+
+O primeiro esquema usa SQLite embarcado e consultas parametrizadas com o pacote Dart `sqlite3`. Acesso a dados fica concentrado em `ListasStore`. Para as duas tabelas iniciais, essa opção permite testar o mesmo banco em arquivo no notebook e no Android, com transações e integridade referencial, sem gerar mapeamentos. O esquema usa `user_version` e recusa versões desconhecidas. O teste de reabertura cobre nomes e ordem persistidos. Drift continua como alternativa para a evolução das consultas.

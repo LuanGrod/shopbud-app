@@ -1,0 +1,203 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+import 'listas_store.dart';
+import 'nome_dialog.dart';
+
+class ListasPage extends StatelessWidget {
+  const ListasPage({super.key, required this.store});
+  final ListasStore store;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Minhas listas')),
+    body: ListenableBuilder(
+      listenable: store,
+      builder: (_, _) {
+        final listas = store.listas();
+        if (listas.isEmpty) {
+          return const Center(
+            child: Text('Crie sua primeira lista de compras.'),
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.only(bottom: 88),
+          itemCount: listas.length,
+          itemBuilder: (context, index) {
+            final lista = listas[index];
+            return ListTile(
+              leading: const Icon(Icons.store_outlined),
+              title: Text(lista.nome),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PercursoPage(store: store, listaId: lista.id),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (_) => NomeDialog(
+          titulo: 'Criar lista',
+          campo: 'Loja ou filial',
+          salvar: store.criarLista,
+        ),
+      ),
+      icon: const Icon(Icons.add),
+      label: const Text('Nova lista'),
+    ),
+  );
+}
+
+class PercursoPage extends StatelessWidget {
+  const PercursoPage({super.key, required this.store, required this.listaId});
+  final ListasStore store;
+  final int listaId;
+
+  Future<void> _excluir(BuildContext context, String nome) async {
+    final apagar = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Excluir lista?'),
+        content: Text('Excluir a lista de $nome e seus corredores?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (apagar != true || !context.mounted) return;
+    try {
+      store.excluirLista(listaId);
+      Navigator.pop(context);
+    } on SqliteException {
+      _falha(context);
+    }
+  }
+
+  void _falha(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Falha ao salvar. Tente novamente.')),
+    );
+  }
+
+  void _mover(BuildContext context, int de, int para) {
+    try {
+      store.moverCorredor(listaId, de, para);
+    } on SqliteException {
+      _falha(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (_, _) {
+      final lista = store.listas().where((l) => l.id == listaId).firstOrNull;
+      if (lista == null) return const SizedBox.shrink();
+      final corredores = store.corredores(listaId);
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(lista.nome),
+          actions: [
+            PopupMenuButton<String>(
+              tooltip: 'Opções da lista',
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'renomear', child: Text('Renomear lista')),
+                PopupMenuItem(value: 'excluir', child: Text('Excluir lista')),
+              ],
+              onSelected: (acao) {
+                if (acao == 'excluir') {
+                  _excluir(context, lista.nome);
+                } else {
+                  showDialog<void>(
+                    context: context,
+                    builder: (_) => NomeDialog(
+                      titulo: 'Renomear lista',
+                      campo: 'Loja ou filial',
+                      inicial: lista.nome,
+                      salvar: (nome) => store.renomearLista(listaId, nome),
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+        body: corredores.isEmpty
+            ? const Center(child: Text('Nenhum corredor nesta lista.'))
+            : ReorderableListView.builder(
+                padding: const EdgeInsets.only(bottom: 88),
+                itemCount: corredores.length,
+                onReorderItem: (de, para) => _mover(context, de, para),
+                itemBuilder: (context, index) {
+                  final corredor = corredores[index];
+                  return ListTile(
+                    key: ValueKey(corredor.id),
+                    title: Text(corredor.nome),
+                    leading: Semantics(
+                      label: 'Posição ${index + 1} de ${corredores.length}',
+                      excludeSemantics: true,
+                      child: Text('${index + 1}'),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Subir ${corredor.nome}',
+                          onPressed: index == 0
+                              ? null
+                              : () => _mover(context, index, index - 1),
+                          icon: const Icon(Icons.arrow_upward),
+                        ),
+                        IconButton(
+                          tooltip: 'Descer ${corredor.nome}',
+                          onPressed: index + 1 == corredores.length
+                              ? null
+                              : () => _mover(context, index, index + 1),
+                          icon: const Icon(Icons.arrow_downward),
+                        ),
+                      ],
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => Scaffold(
+                          appBar: AppBar(title: Text(corredor.nome)),
+                          body: const Center(
+                            child: Text('Nenhum produto neste corredor.'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => NomeDialog(
+              titulo: 'Adicionar corredor',
+              campo: 'Nome do corredor',
+              salvar: (nome) => store.adicionarCorredor(listaId, nome),
+            ),
+          ),
+          icon: const Icon(Icons.add),
+          label: const Text('Novo corredor'),
+        ),
+      );
+    },
+  );
+}
