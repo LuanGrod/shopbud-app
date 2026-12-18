@@ -6,6 +6,7 @@ import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
 part '../compra/compra_store.dart';
+part '../compra/variacoes_store.dart';
 part 'intercambio_store.dart';
 
 enum TemaApp { sistema, claro, escuro }
@@ -24,7 +25,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 5 || db.userVersion < 0) {
+        if (db.userVersion > 6 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -62,6 +63,10 @@ class ListasStore extends ChangeNotifier {
         if (db.userVersion == 4) {
           db.execute(_esquemaCompras);
           db.userVersion = 5;
+        }
+        if (db.userVersion == 5) {
+          db.execute(_migrarVariacoes);
+          db.userVersion = 6;
         }
       });
       final prefs = db

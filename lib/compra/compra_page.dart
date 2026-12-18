@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
+import 'variacao_widgets.dart';
 
 void _executar(BuildContext context, VoidCallback acao) {
   String erro;
@@ -191,18 +192,31 @@ class CompraPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: linhas.isEmpty
-                    ? const Center(child: Text('Corredor vazio.'))
-                    : ListView.builder(
-                        itemCount: linhas.length,
-                        itemBuilder: (_, i) => PainelVidro(
-                          child: ListTile(
-                            title: Text(linhas[i].nome),
-                            subtitle: const Text('Pendente'),
-                            trailing: Text('${linhas[i].quantidade}'),
+                child: ListView.builder(
+                  itemCount: linhas.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == linhas.length) {
+                      return Column(
+                        children: [
+                          if (linhas.isEmpty) const Text('Corredor vazio.'),
+                          TextButton.icon(
+                            onPressed: () =>
+                                abrirDetalhes(context, store, compra, etapa.id),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Adicionar produto'),
                           ),
-                        ),
-                      ),
+                        ],
+                      );
+                    }
+                    return VariacaoTile(
+                      key: ValueKey(linhas[i].id),
+                      store: store,
+                      compra: compra,
+                      corredor: etapa.id,
+                      linha: linhas[i],
+                    );
+                  },
+                ),
               ),
             ],
           ),

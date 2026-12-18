@@ -27,7 +27,11 @@ typedef LinhaCompra = ({
   int id,
   int produtoId,
   String nome,
-  int quantidade,
+  int quantidadeMilesimos,
+  String unidade,
+  String marca,
+  String embalagem,
+  String observacao,
   int? precoCentavos,
 });
 
@@ -66,14 +70,18 @@ extension ComprasLocais on ListasStore {
 
   List<LinhaCompra> linhasDoCorredor(int corredor) => [
     for (final r in _db.select(
-      'SELECT id,produto_id,nome,quantidade,preco_centavos FROM linhas_compra WHERE corredor_id=? ORDER BY posicao',
+      'SELECT * FROM linhas_compra WHERE corredor_id=? ORDER BY posicao',
       [corredor],
     ))
       (
         id: r['id'] as int,
         produtoId: r['produto_id'] as int,
         nome: r['nome'] as String,
-        quantidade: r['quantidade'] as int,
+        quantidadeMilesimos: r['quantidade_milesimos'] as int,
+        unidade: r['unidade'] as String,
+        marca: r['marca'] as String,
+        embalagem: r['embalagem'] as String,
+        observacao: r['observacao'] as String,
         precoCentavos: r['preco_centavos'] as int?,
       ),
   ];

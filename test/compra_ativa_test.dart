@@ -45,7 +45,7 @@ void main() {
       final linha = reaberto.linhasDoCorredor(percurso.first.id).single;
       expect(linha.nome, 'Suco');
       expect(linha.produtoId, produto);
-      expect(linha.quantidade, 0);
+      expect(linha.quantidadeMilesimos, 0);
       expect(linha.precoCentavos, isNull);
       expect(reaberto.linhasDoCorredor(percurso.last.id), isEmpty);
     },
