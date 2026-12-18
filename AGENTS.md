@@ -6,6 +6,14 @@ Trabalhe em português do Brasil. O diretório do projeto é a fonte de verdade.
 
 Separe os commits por objetivo. Inclua no mesmo commit a mudança e os testes ou documentos que a explicam. Mantenha o repositório local até o usuário pedir uma publicação.
 
+## Execução dos tickets
+
+Inicie um subagente novo por ticket, em ordem de dependência. Depois do commit temático da implementação, confira o aceite e audite a mudança quanto a correção, qualidade e responsabilidades do código. Se houver correções, valide e faça outro commit antes de encerrar o ticket e avançar. Peça intervenção quando uma decisão de produto ou ação pessoal for necessária.
+
+## Galaxy S24
+
+O acesso ao aparelho se limita ao Shopbud. Restrinja instalação, execução, consultas e testes ao pacote do aplicativo. Qualquer teste que exija mudar configurações do sistema ou interagir com outro aplicativo depende da atuação do dono do telefone. Prefira simular essas condições nos testes do notebook.
+
 ## Agent skills
 
 - Consulte o [tracker Markdown local](docs/agents/issue-tracker.md) para selecionar e atualizar tickets.
