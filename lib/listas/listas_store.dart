@@ -6,6 +6,7 @@ import 'nome_produto.dart';
 import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
+part '../caixa/caixa_store.dart';
 part '../compra/compra_store.dart';
 part '../compra/variacoes_store.dart';
 part '../compra/unidades_store.dart';
@@ -27,7 +28,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 10 || db.userVersion < 0) {
+        if (db.userVersion > 11 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -87,6 +88,10 @@ class ListasStore extends ChangeNotifier {
           );
           db.userVersion = 10;
         }
+        if (db.userVersion == 10) {
+          db.execute(_esquemaCaixa);
+          db.userVersion = 11;
+        }
       });
       final prefs = db
           .select('SELECT tema,tutorial_visto FROM preferencias WHERE id=1')
@@ -133,9 +138,10 @@ class ListasStore extends ChangeNotifier {
     }
   }
 
-  void _alterar(void Function() executar) {
-    _transacao(executar);
+  T _alterar<T>(T Function() executar) {
+    final resultado = _transacao(executar);
     notifyListeners();
+    return resultado;
   }
 
   List<Lista> listas() => _nomes('SELECT id, nome FROM listas ORDER BY id', []);

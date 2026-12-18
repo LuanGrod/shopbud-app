@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/tema.dart';
+import '../caixa/revisao_page.dart';
 import '../listas/listas_store.dart';
 import 'variacao_widgets.dart';
 import 'rodape_precos.dart';
@@ -152,6 +153,18 @@ class CompraPage extends StatelessWidget {
         appBar: AppBar(
           flexibleSpace: const CabecalhoVidro(),
           title: Text(ativa.loja),
+          actions: [
+            IconButton(
+              tooltip: 'Revisar no caixa',
+              icon: const Icon(Icons.receipt_long_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => RevisaoPage(store: store, compra: compra),
+                ),
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: RodapePrecos(
           subtotal: dados.subtotal,

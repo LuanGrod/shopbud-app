@@ -172,8 +172,8 @@ extension ComprasLocais on ListasStore {
       }
       if (substituir != null) _apagarAtiva(substituir);
       _db.execute(
-        'INSERT INTO compras(lista_origem,loja,posicao_atual) VALUES(?,?,?)',
-        [lista, origem.nome, percurso.first['posicao']],
+        'INSERT INTO compras(lista_origem,origem_copiada,loja,posicao_atual) VALUES(?,?,?,?)',
+        [lista, lista, origem.nome, percurso.first['posicao']],
       );
       compra = _db.lastInsertRowId;
       for (final etapa in percurso) {
