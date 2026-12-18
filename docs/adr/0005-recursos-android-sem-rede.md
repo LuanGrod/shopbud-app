@@ -1,6 +1,6 @@
 # 0005 · Recursos Android sem rede
 
-**Status** — Ditado implementado com Vosk embarcado. Demais fornecedores propostos.
+**Status** — Ditado com Vosk e OCR latino com ML Kit embarcados.
 
 ## Contexto
 
@@ -17,6 +17,10 @@ Testar em instalação limpa e modo avião. Selecionar capacidade comprovadament
 A03 embarca o modelo português compacto e o motor Vosk no APK. A versão original do ZIP e seu SHA-256 constam nos [créditos distribuídos com o aplicativo](../../android/app/src/main/assets/licencas/ditado.txt). O modelo acrescenta cerca de 32 MiB compactados e usa cerca de 51 MiB adicionais no espaço do app após a primeira extração. O motor abre a cópia local em uma fila de trabalho, sem depender de um serviço de voz do aparelho. [Catálogo de modelos](https://alphacephei.com/vosk/models) · [Vosk no Android](https://alphacephei.com/vosk/android)
 
 Cada toque no microfone inicia uma captura de até 12 segundos. O app recebe PCM mono a 16 kHz em memória, transcreve após o toque em Concluir ou ao atingir o prazo e oferece o texto no mesmo campo para edição. A remoção do diálogo e a ida para segundo plano liberam a captura. O salvamento continua sendo uma ação explícita do formulário.
+
+## Leitura de etiquetas no Android
+
+O botão do preço abre a câmera do Shopbud por CameraX. O reconhecimento usa o pacote latino embarcado de ML Kit e uma captura temporária, apagada ao terminar a leitura. A build de produção exclui a permissão de internet. A pessoa revisa o preço reconhecido, pode corrigi-lo e decide se o aplica ao campo; o formulário da variação conserva uma etapa separada de salvamento. Leituras sem preço, com valores concorrentes ou com base de preço incompatível remetem à digitação. Cancelar ou recusar a câmera mantém a edição em curso. [Modelo embarcado no Android](https://developers.google.com/ml-kit/vision/text-recognition/v2/android)
 
 ## Consequências, riscos e verificação
 

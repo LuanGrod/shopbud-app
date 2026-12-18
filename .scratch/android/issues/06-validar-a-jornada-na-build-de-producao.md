@@ -44,6 +44,8 @@ Na mesma compra de ensaio, abrir Produtos e buscar uma marca e a filial. Conferi
 
 Com o teclado do S24 aberto no preço de um produto já comprado, conferir a referência por apresentação, sua loja, data e diferença. Verificar que o valor anterior fica visível durante a edição. [T-P02-01](../../../docs/testes.md#t-p02-01)
 
+Na variação de ensaio, antes de salvar e ainda sem rede, ler no Shopbud uma etiqueta de R$ 8,90; corrigir para R$ 8,99 e confirmar. Verificar o valor e a quantidade depois de reabrir. Repetir com dois preços distintos, com Voltar durante a leitura, em baixa iluminação e com permissão de câmera recusada pelo dono do telefone. O campo manual deve continuar utilizável. [T-A04-01](../../../docs/testes.md#t-a04-01)
+
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)
