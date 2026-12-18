@@ -17,6 +17,9 @@ void main() {
     anterior.execute(
       "UPDATE linhas_compra SET unidade='Pç', embalagem='12 peças'",
     );
+    anterior.execute(
+      "INSERT INTO linhas_compra(corredor_id,produto_id,nome,posicao,unidade) VALUES(8,4,'Farinha',3,'Pc')",
+    );
     anterior.close();
 
     final store = ListasStore.abrir(caminho);
@@ -29,9 +32,10 @@ void main() {
       'kg',
       'ml',
       'L',
+      'Pc',
       'Pç',
     ]);
-    final linha = store.lerCompraAtual(1)!.linhas.single;
+    final linha = store.lerCompraAtual(1)!.linhas.first;
     expect(
       (linha.unidade, linha.embalagem, linha.quantidadeMilesimos),
       ('Pç', '12 peças', 5000),
@@ -44,7 +48,30 @@ void main() {
     final reaberto = ListasStore.abrir(caminho);
     addTearDown(reaberto.dispose);
     expect(reaberto.unidades().last, (nome: 'Bandeja', sigla: 'Bdj'));
-    expect(reaberto.lerCompraAtual(1)!.linhas.single, linha);
+    expect(reaberto.lerCompraAtual(1)!.linhas.first, linha);
+  });
+
+  test('A migração v7 conserva o cadastro e recupera a grafia da linha', () {
+    final pasta = Directory.systemTemp.createTempSync();
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final caminho = '${pasta.path}/base';
+    final db = sqlite3.open(caminho);
+    db.execute(File('test/fixtures/v5.sql').readAsStringSync());
+    db.execute(File('test/fixtures/v6_variacoes.sql').readAsStringSync());
+    db.execute("""
+      CREATE TABLE unidades(id INTEGER PRIMARY KEY, chave TEXT NOT NULL UNIQUE, nome TEXT NOT NULL, sigla TEXT NOT NULL);
+      INSERT INTO unidades(chave,nome,sigla) VALUES('mg','Miligrama','mg');
+      UPDATE linhas_compra SET unidade='Mg';
+      PRAGMA user_version=7;
+    """);
+    db.close();
+    final store = ListasStore.abrir(caminho);
+    addTearDown(store.dispose);
+    expect(store.unidades(), [
+      (nome: 'Miligrama', sigla: 'mg'),
+      (nome: 'Mg', sigla: 'Mg'),
+    ]);
+    expect(store.lerCompraAtual(1)!.linhas.single.unidade, 'Mg');
   });
 
   test(
@@ -56,8 +83,8 @@ void main() {
       for (final (n, s) in [
         ('   ', 'a'),
         ('Mão', '\t'),
-        ('Outros litros', ' l '),
-        ('Outro', 'DUZIA'),
+        ('Outros litros', ' L '),
+        ('Outro', ' dúzia '),
       ]) {
         expect(
           () => store.cadastrarUnidade(n, s),
@@ -65,6 +92,12 @@ void main() {
         );
       }
       expect(store.unidades(), antes);
+      store.cadastrarUnidade('Miligrama', 'mg');
+      store.cadastrarUnidade('Megagrama', 'Mg');
+      expect(store.unidades().skip(antes.length).map((u) => u.sigla), [
+        'mg',
+        'Mg',
+      ]);
     },
   );
 
@@ -84,7 +117,9 @@ void main() {
       await t.pumpAndSettle();
       Future<void> tocar(String nome) async {
         final f = find.text(nome);
+        await t.pumpAndSettle();
         await t.ensureVisible(f);
+        await t.pumpAndSettle();
         await t.tap(f);
         await t.pumpAndSettle();
       }

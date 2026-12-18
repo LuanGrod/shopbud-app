@@ -172,7 +172,9 @@ void main() {
       );
       await t.pumpAndSettle();
       Future<void> tocar(Finder f) async {
+        await t.pumpAndSettle();
         await t.ensureVisible(f);
+        await t.pumpAndSettle();
         await t.tap(f);
         await t.pumpAndSettle();
       }

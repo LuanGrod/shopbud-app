@@ -2,51 +2,37 @@ part of '../listas/listas_store.dart';
 
 typedef Unidade = ({String nome, String sigla});
 
-String _chaveSigla(String sigla) =>
-    removeDiacritics(sigla.toLowerCase())
-        .replaceAll(RegExp(r'\p{M}', unicode: true), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-
 void _migrarUnidades(Database db) {
+  final recuperarCadastro = db.userVersion == 7;
+  if (recuperarCadastro) {
+    db.execute('ALTER TABLE unidades RENAME TO unidades_v7');
+  }
   db.execute('''
     CREATE TABLE unidades (
       id INTEGER PRIMARY KEY,
-      chave TEXT NOT NULL UNIQUE CHECK(chave <> ''),
       nome TEXT NOT NULL CHECK(trim(nome) <> ''),
-      sigla TEXT NOT NULL CHECK(trim(sigla) <> '')
+      sigla TEXT NOT NULL UNIQUE CHECK(trim(sigla) <> '')
     );
   ''');
-  for (final (nome, sigla) in const [
-    ('Unidade', 'un'),
-    ('Pacote', 'pacote'),
-    ('Caixa', 'caixa'),
-    ('Dúzia', 'dúzia'),
-    ('Grama', 'g'),
-    ('Quilograma', 'kg'),
-    ('Mililitro', 'ml'),
-    ('Litro', 'L'),
-  ]) {
-    db.execute('INSERT INTO unidades(chave,nome,sigla) VALUES(?,?,?)', [
-      _chaveSigla(sigla),
-      nome,
-      sigla,
-    ]);
+  if (recuperarCadastro) {
+    db.execute("""
+      INSERT INTO unidades(id,nome,sigla) SELECT id,nome,sigla FROM unidades_v7;
+      DROP TABLE unidades_v7;
+    """);
+  } else {
+    db.execute("""
+      INSERT INTO unidades(nome,sigla) VALUES
+        ('Unidade','un'),('Pacote','pacote'),('Caixa','caixa'),('Dúzia','dúzia'),
+        ('Grama','g'),('Quilograma','kg'),('Mililitro','ml'),('Litro','L');
+    """);
   }
   // A v6 também aceitava siglas livres na operação pública. Preserva essas
   // linhas como foram digitadas e torna as unidades disponíveis no seletor.
-  for (final row in db.select(
-    'SELECT DISTINCT unidade FROM linhas_compra ORDER BY unidade',
-  )) {
-    final sigla = row['unidade'] as String;
-    final chave = _chaveSigla(sigla);
-    if (chave.isNotEmpty) {
-      db.execute(
-        'INSERT INTO unidades(chave,nome,sigla) VALUES(?,?,?) ON CONFLICT(chave) DO NOTHING',
-        [chave, sigla, sigla],
-      );
-    }
-  }
+  db.execute("""
+    INSERT INTO unidades(nome,sigla)
+    SELECT DISTINCT unidade,unidade FROM linhas_compra WHERE trim(unidade) <> ''
+    ORDER BY unidade ON CONFLICT(sigla) DO NOTHING;
+  """);
 }
 
 extension UnidadesLocais on ListasStore {
@@ -57,14 +43,13 @@ extension UnidadesLocais on ListasStore {
 
   Unidade cadastrarUnidade(String nome, String sigla) {
     final unidade = (nome: nome.trim(), sigla: sigla.trim());
-    final chave = _chaveSigla(unidade.sigla);
-    if (unidade.nome.isEmpty || chave.isEmpty) {
+    if (unidade.nome.isEmpty || unidade.sigla.isEmpty) {
       throw const CondicaoDaCompra('Informe o nome e a sigla.');
     }
     _alterar(() {
       _db.execute(
-        'INSERT INTO unidades(chave,nome,sigla) VALUES(?,?,?) ON CONFLICT(chave) DO NOTHING',
-        [chave, unidade.nome, unidade.sigla],
+        'INSERT INTO unidades(nome,sigla) VALUES(?,?) ON CONFLICT(sigla) DO NOTHING',
+        [unidade.nome, unidade.sigla],
       );
       if (_db.updatedRows == 0) {
         throw const CondicaoDaCompra('Já existe uma unidade com essa sigla.');

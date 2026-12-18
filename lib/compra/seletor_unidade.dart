@@ -45,8 +45,9 @@ class SeletorUnidade extends StatelessWidget {
                     context: dialog,
                     builder: (_) => _CadastrarUnidade(store: store),
                   );
-                  if (nova != null && dialog.mounted)
+                  if (nova != null && dialog.mounted) {
                     Navigator.pop(dialog, nova);
+                  }
                 },
                 child: const Text('Cadastrar unidade'),
               ),
@@ -58,8 +59,9 @@ class SeletorUnidade extends StatelessWidget {
             ],
           ),
         );
-        if (selecionada != null && context.mounted)
+        if (selecionada != null && context.mounted) {
           aoEscolher(selecionada.sigla);
+        }
       },
     ),
   );

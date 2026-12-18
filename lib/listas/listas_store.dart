@@ -1,4 +1,3 @@
-import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -27,7 +26,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 7 || db.userVersion < 0) {
+        if (db.userVersion > 8 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -70,9 +69,9 @@ class ListasStore extends ChangeNotifier {
           db.execute(_migrarVariacoes);
           db.userVersion = 6;
         }
-        if (db.userVersion == 6) {
+        if (db.userVersion == 6 || db.userVersion == 7) {
           _migrarUnidades(db);
-          db.userVersion = 7;
+          db.userVersion = 8;
         }
       });
       final prefs = db
