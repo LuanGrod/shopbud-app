@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import 'avisos/aviso_compra.dart';
 import 'listas/listas_store.dart';
 import 'listas/telas.dart';
 import 'aparencia/tema.dart';
@@ -25,6 +26,7 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
+  final navigator = GlobalKey<NavigatorState>();
   late Future<ListasStore> abertura = widget.abrir();
 
   @override
@@ -61,38 +63,45 @@ class _MainAppState extends State<MainApp> {
           ),
         );
       }
-      return ListenableBuilder(
-        listenable: store.preferencias,
-        builder: (context, _) => MaterialApp(
-          title: 'Shopbud',
-          debugShowCheckedModeBanner: false,
-          locale: const Locale('pt', 'BR'),
-          supportedLocales: const [Locale('pt', 'BR')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: temaShopbud(Brightness.light),
-          darkTheme: temaShopbud(Brightness.dark),
-          themeMode: switch (store.tema) {
-            TemaApp.sistema => ThemeMode.system,
-            TemaApp.claro => ThemeMode.light,
-            TemaApp.escuro => ThemeMode.dark,
-          },
-          home: store.tutorialVisto
-              ? ListasPage(store: store)
-              : Builder(
-                  builder: (context) => Guia(
-                    concluir: () {
-                      try {
-                        store.concluirTutorial();
-                      } on SqliteException {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Falha ao salvar. Tente novamente.'),
-                          ),
-                        );
-                      }
-                    },
+      return AvisosDaCompra(
+        store: store,
+        navigator: navigator,
+        child: ListenableBuilder(
+          listenable: store.preferencias,
+          builder: (context, _) => MaterialApp(
+            navigatorKey: navigator,
+            title: 'Shopbud',
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: const [Locale('pt', 'BR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: temaShopbud(Brightness.light),
+            darkTheme: temaShopbud(Brightness.dark),
+            themeMode: switch (store.tema) {
+              TemaApp.sistema => ThemeMode.system,
+              TemaApp.claro => ThemeMode.light,
+              TemaApp.escuro => ThemeMode.dark,
+            },
+            home: store.tutorialVisto
+                ? ListasPage(store: store)
+                : Builder(
+                    builder: (context) => Guia(
+                      concluir: () {
+                        try {
+                          store.concluirTutorial();
+                        } on SqliteException {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Falha ao salvar. Tente novamente.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
+          ),
         ),
       );
     },

@@ -1,5 +1,6 @@
 package com.example.shopbud
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -9,9 +10,37 @@ import org.vosk.Recognizer
 import org.vosk.android.StorageService
 
 class MainActivity : FlutterActivity() {
+    private var canalAvisos: MethodChannel? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        canalAvisos?.invokeMethod("verificarToque", null)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == AvisoCompra.PEDIDO_PERMISSAO) {
+            canalAvisos?.invokeMethod("reconciliar", null)
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        val aviso = AvisoCompra(this)
+        canalAvisos = MethodChannel(messenger, "shopbud/aviso").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "consumirToque" -> result.success(AvisoCompra.consumirToque(intent))
+                    "sincronizar" -> {
+                        aviso.sincronizar(call.argument<Number>("id")?.toLong(), call.argument<String>("loja"))
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         val context = applicationContext
         MethodChannel(messenger, "shopbud/ditado", io.flutter.plugin.common.StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()).setMethodCallHandler { call, result ->
