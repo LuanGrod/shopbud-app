@@ -32,6 +32,17 @@ Apresentar o tutorial na primeira abertura. Configurações reúne preferências
 
 - Splash nativa, tutorial inicial de 5–6 passos e central em Configurações. Oferecer temas claro, escuro e sistema. Ícones funcionais. Manter bloqueio de tela normal.
 
+**Direção visual confirmada pelo dono do produto.** Glassmorphism com referências a Frutiger Aero e liquid glass. Usar profundidade, contornos iluminados, reflexos e degradês verdes com acentos laranja. Aplicar o vidro nos cabeçalhos e painéis; usar uma base suficientemente opaca onde houver texto, valores ou controles. Preservar rótulos de ação e ícones funcionais em todos os temas.
+
+| Papel | Tema claro | Tema escuro |
+| --- | --- | --- |
+| Fundo | Menta `#EDFAF1` | Floresta `#10281F` |
+| Texto principal | `#16352B` | `#EDFAF1` |
+| Ação principal | Verde `#176348` com texto branco | Verde `#8CE4B4` com texto `#10281F` |
+| Destaque | Laranja `#A94408` com texto branco | Damasco `#FFB277` com texto `#302012` |
+
+Conferir legibilidade sobre a composição final com transparência, incluindo texto ampliado e estados de foco. A direção se aplica a todo o aplicativo. A paleta é compartilhada entre lojas, corredores e produtos.
+
 <a id="a02"></a>
 
 ### História 2 · Escolher unidades padrão e próprias

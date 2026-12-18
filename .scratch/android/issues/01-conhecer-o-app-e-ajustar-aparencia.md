@@ -14,6 +14,8 @@ Como pessoa que faz compras, quero rever as instruções e ler os totais no tema
 
 - [ ] Splash nativa, tutorial inicial de 5–6 passos e central em Configurações. Oferecer temas claro, escuro e sistema. Ícones funcionais. Manter bloqueio de tela normal.
 
+- [ ] Aplicar a linguagem visual de vidro verde e laranja aos componentes compartilhados. Validar os temas claro, escuro e sistema nas telas de listas e produtos com a paleta da especificação.
+
 ## Como verificar
 
 - Em primeira abertura offline percorrer cinco passos (listas, percurso, quantidades, preços e caixa). Reiniciar, rever em Configurações, alternar temas e testar contraste e texto ampliado. Conferir ausência de personalização de cores/ícones por entidade. [T-A01-01](../../../docs/testes.md#t-a01-01)

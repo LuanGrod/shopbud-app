@@ -40,7 +40,7 @@ Tickets afetados — P02.
 
 ## Q7 · Qual identidade visual assinará o app?
 
-Usar títulos funcionais e tema legível enquanto nome comercial, paleta e referências não chegam. A revisão estética pode esperar sem bloquear o tutorial.
+**Direção confirmada.** Glassmorphism com referências a Frutiger Aero e liquid glass e paleta verde e laranja escolhida pela equipe. A [especificação de aparência](../.scratch/android/spec.md#a01) define cores e aplicações. O nome comercial permanece em aberto.
 
 Tickets afetados — A01.
 

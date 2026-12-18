@@ -166,7 +166,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-a01-01"></a>
 
-**T-A01-01.** Em primeira abertura offline percorrer cinco passos (listas, percurso, quantidades, preços e caixa). Reiniciar, rever em Configurações, alternar temas e testar contraste e texto ampliado. Conferir ausência de personalização de cores/ícones por entidade.
+**T-A01-01.** Conferir a composição de vidro verde/laranja, legibilidade dos controles e rótulos sobre transparência nas telas principais em cada tema. Em primeira abertura offline percorrer cinco passos (listas, percurso, quantidades, preços e caixa). Reiniciar, rever em Configurações, alternar temas e testar contraste e texto ampliado. Conferir ausência de personalização de cores/ícones por entidade.
 
 ### A02 · Escolher unidades padrão e próprias
 
