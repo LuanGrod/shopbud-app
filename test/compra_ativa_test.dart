@@ -78,6 +78,8 @@ void main() {
       db.execute('DROP TRIGGER falha');
       final nova = b.iniciarCompra(1, substituir: anterior);
       expect(nova, isNot(anterior));
+      expect(a.lerCompraAtual(anterior), isNull);
+      expect(a.lerCompraAtual(nova)?.linhas.single.nome, "Laranja");
       expect(
         () => a.descartarCompra(anterior),
         throwsA(isA<CondicaoDaCompra>()),
@@ -99,6 +101,7 @@ void main() {
       store.adicionarCorredor(1, 'Entrada');
       store.adicionarCorredor(1, 'Padaria');
       store.adicionarCorredor(2, 'Bebidas');
+      store.criarProdutoNoCorredor(store.corredores(1).first.id, 'Arroz');
       await t.pumpWidget(MainApp(abrir: () async => store));
       await t.pumpAndSettle();
       Future<void> tocar(Finder f) async {
@@ -107,7 +110,7 @@ void main() {
       }
 
       Future<void> voltar() async {
-        await t.pageBack();
+        await t.tap(find.byType(BackButton));
         await t.pumpAndSettle();
       }
 
@@ -129,9 +132,25 @@ void main() {
       await tocar(find.text('Filial B'));
       await tocar(find.byTooltip('Iniciar compra'));
       await tocar(find.text('Descartar e iniciar outra'));
+      await tocar(find.text('Cancelar'));
+      expect(store.compraAtiva()?.loja, 'Filial A');
+      await tocar(find.byTooltip('Iniciar compra'));
+      await tocar(find.text('Retomar'));
+      expect(find.text('Arroz'), findsOneWidget);
+      await voltar();
+      await tocar(find.byTooltip('Iniciar compra'));
+      await tocar(find.text('Descartar e iniciar outra'));
       await tocar(find.text('Descartar'));
       expect(store.compraAtiva()?.loja, 'Filial B');
       expect(find.text('Corredor vazio.'), findsOneWidget);
+      await voltar();
+      await voltar();
+      await tocar(find.byTooltip('Descartar compra'));
+      await tocar(find.text('Descartar'));
+      expect(find.text('Retomar compra'), findsNothing);
+      await tocar(find.text('Filial A'));
+      await tocar(find.byTooltip('Iniciar compra'));
+      expect(find.text('Arroz'), findsOneWidget);
     },
   );
 }

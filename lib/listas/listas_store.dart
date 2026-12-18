@@ -97,11 +97,12 @@ class ListasStore extends ChangeNotifier {
     _preferencias.value = (tema: tema, tutorialVisto: true);
   }
 
-  void _transacao(void Function() executar) {
-    _db.execute('BEGIN IMMEDIATE');
+  T _transacao<T>(T Function() executar, {bool leitura = false}) {
+    _db.execute(leitura ? 'BEGIN' : 'BEGIN IMMEDIATE');
     try {
-      executar();
+      final resultado = executar();
       _db.execute('COMMIT');
+      return resultado;
     } catch (_) {
       _db.execute('ROLLBACK');
       rethrow;

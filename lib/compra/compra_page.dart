@@ -56,13 +56,21 @@ Future<void> iniciarPelaLista(
   ListasStore store,
   int lista,
 ) async {
-  final ativa = store.compraAtiva();
-  if (ativa != null) {
+  final CompraAtiva? ativa;
+  try {
+    ativa = store.compraAtiva();
+  } on SqliteException {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Falha ao ler a compra. Tente novamente.')),
+    );
+    return;
+  }
+  if (ativa case final existente?) {
     final trocar = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: const Text('Compra em andamento'),
-        content: Text(ativa.loja),
+        content: Text(existente.loja),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
@@ -124,17 +132,15 @@ class CompraPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (_, _) {
-      final ativa = store.compraAtiva();
-      if (ativa == null || ativa.id != compra) {
+      final dados = store.lerCompraAtual(compra);
+      if (dados == null) {
         return Scaffold(
           appBar: AppBar(),
           body: const Center(child: Text('Esta compra foi encerrada.')),
         );
       }
-      final percurso = store.percursoDaCompra(compra);
-      final index = percurso.indexWhere((e) => e.posicao == ativa.posicaoAtual);
+      final (:ativa, :percurso, :index, :linhas) = dados;
       final etapa = percurso[index];
-      final linhas = store.linhasDoCorredor(etapa.id);
       void visitar(int id) =>
           _executar(context, () => store.visitarCorredor(compra, id));
       return Scaffold(

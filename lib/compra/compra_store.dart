@@ -78,6 +78,28 @@ extension ComprasLocais on ListasStore {
       ),
   ];
 
+  /// Todas as linhas, o seletor e o cabeçalho vêm da mesma versão da sessão.
+  ({
+    CompraAtiva ativa,
+    List<EtapaCompra> percurso,
+    int index,
+    List<LinhaCompra> linhas,
+  })?
+  lerCompraAtual(int id) => _transacao(() {
+    final ativa = compraAtiva();
+    if (ativa == null || ativa.id != id) return null;
+    final percurso = percursoDaCompra(id);
+    final index = percurso.indexWhere(
+      (etapa) => etapa.posicao == ativa.posicaoAtual,
+    );
+    return (
+      ativa: ativa,
+      percurso: percurso,
+      index: index,
+      linhas: linhasDoCorredor(percurso[index].id),
+    );
+  }, leitura: true);
+
   /// A troca confirmada remove a sessão observada apenas se o novo percurso puder ser criado.
   int iniciarCompra(int lista, {int? substituir}) {
     late int compra;

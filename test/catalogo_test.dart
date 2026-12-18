@@ -99,11 +99,31 @@ void main() {
     const produto = (id: 6, nome: 'Ovos 1 dúzia');
     final v2 = sqlite3.open(arquivo);
     v2.execute("""
-      CREATE TABLE listas(id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
-      CREATE TABLE corredores(id INTEGER PRIMARY KEY, lista_id INTEGER REFERENCES listas(id), nome TEXT NOT NULL, posicao INTEGER NOT NULL, UNIQUE(lista_id,posicao));
-      CREATE TABLE produtos(id INTEGER PRIMARY KEY,nome TEXT NOT NULL,chave TEXT NOT NULL);
-      CREATE INDEX produtos_chave ON produtos(chave);
-      CREATE TABLE vinculos(corredor_id INTEGER REFERENCES corredores(id), produto_id INTEGER REFERENCES produtos(id), posicao INTEGER NOT NULL, PRIMARY KEY(corredor_id,produto_id),UNIQUE(corredor_id,posicao));
+
+              CREATE TABLE listas (
+                id INTEGER PRIMARY KEY, nome TEXT NOT NULL CHECK(trim(nome) <> '')
+              );
+              CREATE TABLE corredores (
+                id INTEGER PRIMARY KEY,
+                lista_id INTEGER NOT NULL REFERENCES listas(id) ON DELETE CASCADE,
+                nome TEXT NOT NULL CHECK(trim(nome) <> ''),
+                posicao INTEGER NOT NULL,
+                UNIQUE(lista_id, posicao)
+              );
+
+  CREATE TABLE produtos (
+    id INTEGER PRIMARY KEY,
+    nome TEXT NOT NULL CHECK(trim(nome) <> ''),
+    chave TEXT NOT NULL
+  );
+  CREATE INDEX produtos_chave ON produtos(chave);
+  CREATE TABLE vinculos (
+    corredor_id INTEGER NOT NULL REFERENCES corredores(id) ON DELETE CASCADE,
+    produto_id INTEGER NOT NULL REFERENCES produtos(id),
+    posicao INTEGER NOT NULL,
+    PRIMARY KEY(corredor_id, produto_id),
+    UNIQUE(corredor_id, posicao)
+  );
       INSERT INTO listas VALUES(1,'Loja');
       INSERT INTO corredores VALUES(4,1,'Entrada',0);
       INSERT INTO produtos VALUES(6,'Ovos 1 dúzia','ovos 1 duzia');
