@@ -4,6 +4,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
 import 'decimal.dart';
+import 'precos.dart';
 import 'seletor_unidade.dart';
 
 String? _gravar(void Function() acao) {
@@ -158,7 +159,14 @@ class VariacaoTile extends StatelessWidget {
                 if (linha.precoCentavos == null)
                   'Não informado'
                 else
-                  'R\$ ${exibirDecimal(linha.precoCentavos!, 2, fixo: true)}',
+                  switch (linha.modo) {
+                    ModoPreco.total =>
+                      '${moeda(BigInt.from(linha.precoCentavos!))} pela linha',
+                    ModoPreco.unitario =>
+                      '${moeda(BigInt.from(linha.precoCentavos!))}/${linha.unidade}',
+                    ModoPreco.porReferencia =>
+                      '${moeda(BigInt.from(linha.precoCentavos!))}/${unidadeReferencia(linha.unidade)}',
+                  },
               ].join(' · '),
             ),
             onTap: detalhes,
@@ -231,8 +239,33 @@ class _DetalhesState extends State<_Detalhes> {
   String? erro;
   bool get novo => widget.linha == null && widget.produto == null;
 
-  void salvar() {
+  late ModoPreco modo = widget.linha?.modo ?? ModoPreco.unitario;
+
+  Future<void> salvar() async {
     if (!form.currentState!.validate()) return;
+    final valor = lerDecimalEscalado(preco, 2);
+    if (valor == 0) {
+      final confirmou = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Confirmar item gratuito?'),
+          content: const Text(
+            'O preço de R\$ 0,00 será considerado informado.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Voltar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirmar gratuidade'),
+            ),
+          ],
+        ),
+      );
+      if (confirmou != true || !mounted) return;
+    }
     final falha = _gravar(
       () => widget.store.salvarVariacao(
         widget.compra,
@@ -249,6 +282,8 @@ class _DetalhesState extends State<_Detalhes> {
         produto: widget.produto?.id ?? escolhido?.id,
         linha: widget.linha?.id,
         criarDistinto: distinto,
+        modo: modo,
+        zeroConfirmado: valor == 0,
       ),
     );
     if (falha != null) {
@@ -331,7 +366,7 @@ class _DetalhesState extends State<_Detalhes> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  onChanged: (v) => qtd = v,
+                  onChanged: (v) => setState(() => qtd = v),
                   validator: (v) => lerDecimalEscalado(v ?? '', 3) == null
                       ? 'Informe uma quantidade com até três casas decimais.'
                       : null,
@@ -339,7 +374,13 @@ class _DetalhesState extends State<_Detalhes> {
                 SeletorUnidade(
                   store: widget.store,
                   sigla: unidade,
-                  aoEscolher: (v) => setState(() => unidade = v),
+                  aoEscolher: (v) => setState(() {
+                    unidade = v;
+                    if (modo == ModoPreco.porReferencia &&
+                        unidadeReferencia(v) == v) {
+                      modo = ModoPreco.unitario;
+                    }
+                  }),
                 ),
                 TextFormField(
                   initialValue: marca,
@@ -351,21 +392,51 @@ class _DetalhesState extends State<_Detalhes> {
                   decoration: const InputDecoration(labelText: 'Embalagem'),
                   onChanged: (v) => embalagem = v,
                 ),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final opcao in ModoPreco.values)
+                      if (opcao != ModoPreco.porReferencia ||
+                          unidadeReferencia(unidade) != unidade)
+                        ChoiceChip(
+                          label: Text(switch (opcao) {
+                            ModoPreco.unitario => 'Por $unidade',
+                            ModoPreco.porReferencia =>
+                              'Por ${unidadeReferencia(unidade)}',
+                            ModoPreco.total => 'Total da linha',
+                          }),
+                          selected: modo == opcao,
+                          onSelected: (_) => setState(() => modo = opcao),
+                        ),
+                  ],
+                ),
                 TextFormField(
                   initialValue: preco,
-                  decoration: const InputDecoration(
-                    labelText: 'Preço unitário (R\$)',
+                  decoration: InputDecoration(
+                    labelText: modo == ModoPreco.total
+                        ? 'Preço total (R\$)'
+                        : 'Preço unitário (R\$)',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  onChanged: (v) => preco = v,
+                  onChanged: (v) => setState(() => preco = v),
                   validator: (v) =>
                       (v ?? '').trim().isNotEmpty &&
                           lerDecimalEscalado(v!, 2) == null
                       ? 'Informe um preço com até duas casas decimais.'
                       : null,
                 ),
+                if (equivalenteCentavos(
+                      quantidadeMilesimos: lerDecimalEscalado(qtd, 3) ?? 0,
+                      precoCentavos: lerDecimalEscalado(preco, 2),
+                      unidade: unidade,
+                      modo: modo,
+                    )
+                    case final equivalente?)
+                  Text(
+                    'Equivalente a ${moeda(equivalente)}/${unidadeReferencia(unidade)}',
+                  ),
                 TextFormField(
                   initialValue: observacao,
                   decoration: const InputDecoration(labelText: 'Observação'),

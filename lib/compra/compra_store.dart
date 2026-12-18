@@ -33,6 +33,7 @@ typedef LinhaCompra = ({
   String embalagem,
   String observacao,
   int? precoCentavos,
+  ModoPreco modo,
 });
 
 class CondicaoDaCompra implements Exception {
@@ -73,18 +74,21 @@ extension ComprasLocais on ListasStore {
       'SELECT * FROM linhas_compra WHERE corredor_id=? ORDER BY posicao',
       [corredor],
     ))
-      (
-        id: r['id'] as int,
-        produtoId: r['produto_id'] as int,
-        nome: r['nome'] as String,
-        quantidadeMilesimos: r['quantidade_milesimos'] as int,
-        unidade: r['unidade'] as String,
-        marca: r['marca'] as String,
-        embalagem: r['embalagem'] as String,
-        observacao: r['observacao'] as String,
-        precoCentavos: r['preco_centavos'] as int?,
-      ),
+      _lerLinha(r),
   ];
+
+  LinhaCompra _lerLinha(Row r) => (
+    id: r['id'] as int,
+    produtoId: r['produto_id'] as int,
+    nome: r['nome'] as String,
+    quantidadeMilesimos: r['quantidade_milesimos'] as int,
+    unidade: r['unidade'] as String,
+    marca: r['marca'] as String,
+    embalagem: r['embalagem'] as String,
+    observacao: r['observacao'] as String,
+    precoCentavos: r['preco_centavos'] as int?,
+    modo: ModoPreco.values.byName(r['modo_preco'] as String),
+  );
 
   /// Todas as linhas, o seletor e o cabeçalho vêm da mesma versão da sessão.
   ({
@@ -92,6 +96,9 @@ extension ComprasLocais on ListasStore {
     List<EtapaCompra> percurso,
     int index,
     List<LinhaCompra> linhas,
+    TotalCarrinho subtotal,
+    TotalCarrinho total,
+    List<({EtapaCompra etapa, LinhaCompra linha})> ausentes,
   })?
   lerCompraAtual(int id) => _transacao(() {
     final ativa = compraAtiva();
@@ -100,11 +107,37 @@ extension ComprasLocais on ListasStore {
     final index = percurso.indexWhere(
       (etapa) => etapa.posicao == ativa.posicaoAtual,
     );
+    final subtotal = TotalCarrinho(), total = TotalCarrinho();
+    final ausentes = <({EtapaCompra etapa, LinhaCompra linha})>[];
+    final atuais = <LinhaCompra>[];
+    final etapas = {for (final etapa in percurso) etapa.id: etapa};
+    for (final row in _db.select(
+      'SELECT l.* FROM linhas_compra l JOIN percurso_compra p ON p.id=l.corredor_id WHERE p.compra_id=? ORDER BY p.posicao,l.posicao',
+      [id],
+    )) {
+      final etapa = etapas[row['corredor_id']]!;
+      final linha = _lerLinha(row);
+      final visivel = etapa.id == percurso[index].id;
+      if (visivel) atuais.add(linha);
+      if (linha.quantidadeMilesimos == 0) continue;
+      final valor = subtotalLinha(
+        quantidadeMilesimos: linha.quantidadeMilesimos,
+        precoCentavos: linha.precoCentavos,
+        unidade: linha.unidade,
+        modo: linha.modo,
+      );
+      total.incluir(valor);
+      if (visivel) subtotal.incluir(valor);
+      if (valor == null) ausentes.add((etapa: etapa, linha: linha));
+    }
     return (
+      total: total,
+      subtotal: subtotal,
+      ausentes: ausentes,
       ativa: ativa,
       percurso: percurso,
       index: index,
-      linhas: linhasDoCorredor(percurso[index].id),
+      linhas: atuais,
     );
   }, leitura: true);
 

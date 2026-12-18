@@ -4,6 +4,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
 import 'variacao_widgets.dart';
+import 'rodape_precos.dart';
 
 void _executar(BuildContext context, VoidCallback acao) {
   String erro;
@@ -140,7 +141,10 @@ class CompraPage extends StatelessWidget {
           body: const Center(child: Text('Esta compra foi encerrada.')),
         );
       }
-      final (:ativa, :percurso, :index, :linhas) = dados;
+      final ativa = dados.ativa,
+          percurso = dados.percurso,
+          index = dados.index,
+          linhas = dados.linhas;
       final etapa = percurso[index];
       void visitar(int id) =>
           _executar(context, () => store.visitarCorredor(compra, id));
@@ -148,6 +152,21 @@ class CompraPage extends StatelessWidget {
         appBar: AppBar(
           flexibleSpace: const CabecalhoVidro(),
           title: Text(ativa.loja),
+        ),
+        bottomNavigationBar: RodapePrecos(
+          subtotal: dados.subtotal,
+          total: dados.total,
+          ausentes: dados.ausentes,
+          aoCorrigir: (pendente) => _executar(context, () {
+            store.visitarCorredor(compra, pendente.etapa.id);
+            abrirDetalhes(
+              context,
+              store,
+              compra,
+              pendente.etapa.id,
+              linha: pendente.linha,
+            );
+          }),
         ),
         body: FundoVidro(
           child: Column(

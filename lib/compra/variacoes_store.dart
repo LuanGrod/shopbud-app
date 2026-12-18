@@ -88,6 +88,8 @@ extension VariacoesLocais on ListasStore {
     int? produto,
     int? linha,
     bool criarDistinto = false,
+    ModoPreco modo = ModoPreco.unitario,
+    bool zeroConfirmado = false,
   }) => _alterar(() {
     _exigirCorredorAtivo(compra, corredor);
     if (nome.trim().isEmpty ||
@@ -95,6 +97,9 @@ extension VariacoesLocais on ListasStore {
         dados.quantidadeMilesimos < 0 ||
         (dados.precoCentavos ?? 0) < 0) {
       throw const CondicaoDaCompra('Confira os dados da variação.');
+    }
+    if (dados.precoCentavos == 0 && !zeroConfirmado) {
+      throw const CondicaoDaCompra('Confirme o preço zero.');
     }
     if (linha == null) {
       if (produto == null &&
@@ -123,10 +128,11 @@ extension VariacoesLocais on ListasStore {
       linha = _db.lastInsertRowId;
     }
     _db.execute(
-      'UPDATE linhas_compra SET quantidade_milesimos=?,preco_centavos=?,unidade=?,marca=?,embalagem=?,observacao=? WHERE corredor_id=? AND id=?',
+      'UPDATE linhas_compra SET quantidade_milesimos=?,preco_centavos=?,modo_preco=?,unidade=?,marca=?,embalagem=?,observacao=? WHERE corredor_id=? AND id=?',
       [
         dados.quantidadeMilesimos,
         dados.precoCentavos,
+        modo.name,
         dados.unidade.trim(),
         dados.marca.trim(),
         dados.embalagem.trim(),

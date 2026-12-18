@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../compra/precos.dart';
 import 'nome_produto.dart';
 import 'modelo_arquivo.dart';
 
@@ -26,7 +27,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 8 || db.userVersion < 0) {
+        if (db.userVersion > 9 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -72,6 +73,12 @@ class ListasStore extends ChangeNotifier {
         if (db.userVersion == 6 || db.userVersion == 7) {
           _migrarUnidades(db);
           db.userVersion = 8;
+        }
+        if (db.userVersion == 8) {
+          db.execute(
+            "ALTER TABLE linhas_compra ADD COLUMN modo_preco TEXT NOT NULL DEFAULT 'unitario' CHECK(modo_preco IN ('unitario','porReferencia','total'))",
+          );
+          db.userVersion = 9;
         }
       });
       final prefs = db
