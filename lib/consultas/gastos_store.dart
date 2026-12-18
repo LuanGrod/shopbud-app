@@ -26,31 +26,33 @@ extension GastosLocal on ListasStore {
       historico: historico,
       personalizado: personalizado,
     );
-    final pagamentos = _db.select(
-      """
+    final consulta = _db.prepare("""
         SELECT confirmado_em, pago_centavos FROM compras
         WHERE estado='finalizada' AND confirmado_em >= ? AND confirmado_em < ?
         ORDER BY confirmado_em
-        """,
-      [
+        """);
+    try {
+      final pagamentos = consulta.selectCursor([
         periodo.inicio.millisecondsSinceEpoch,
         periodo.limiteExclusivo.millisecondsSinceEpoch,
-      ],
-    );
-    var linha = 0;
-    var total = BigInt.zero;
-    final pontos = <PontoGastos>[];
-    for (final intervalo in periodo.pontos) {
-      var pago = BigInt.zero;
-      final limite = intervalo.limiteExclusivo.millisecondsSinceEpoch;
-      while (linha < pagamentos.length &&
-          (pagamentos[linha]['confirmado_em'] as int) < limite) {
-        pago += BigInt.parse(pagamentos[linha]['pago_centavos'] as String);
-        linha++;
+      ]);
+      var disponivel = pagamentos.moveNext();
+      var total = BigInt.zero;
+      final pontos = <PontoGastos>[];
+      for (final intervalo in periodo.pontos) {
+        var pago = BigInt.zero;
+        final limite = intervalo.limiteExclusivo.millisecondsSinceEpoch;
+        while (disponivel &&
+            (pagamentos.current['confirmado_em'] as int) < limite) {
+          pago += BigInt.parse(pagamentos.current['pago_centavos'] as String);
+          disponivel = pagamentos.moveNext();
+        }
+        total += pago;
+        pontos.add((intervalo: intervalo, pago: pago));
       }
-      total += pago;
-      pontos.add((intervalo: intervalo, pago: pago));
+      return (periodo: periodo, pontos: pontos, total: total);
+    } finally {
+      consulta.close();
     }
-    return (periodo: periodo, pontos: pontos, total: total);
   }, leitura: true);
 }

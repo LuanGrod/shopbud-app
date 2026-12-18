@@ -95,6 +95,19 @@ void main() {
         BigInt.zero,
       );
 
+      compra(DateTime(2025, 1, 1), '5');
+      compra(DateTime(2025, 12, 31, 23, 59, 59, 999), '7');
+      compra(DateTime(2026, 1, 1), '100');
+      final anterior = store.gastosNoPeriodo(
+        FiltroGastos.anoAnterior,
+        DateTime(2026, 12, 18),
+      );
+      expect(anterior.total, BigInt.parse('900000000000000000015357'));
+      expect(
+        anterior.pontos.fold(BigInt.zero, (soma, p) => soma + p.pago),
+        anterior.total,
+      );
+
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('pt', 'BR'),
@@ -132,6 +145,26 @@ void main() {
       await tester.tap(find.text('Valores por data'));
       await tester.pumpAndSettle();
       expect(find.text('R\$ 0,00'), findsOneWidget);
+      Future<void> editarPeriodo() async {
+        await tester.tap(find.text('Personalizado'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(CheckedPopupMenuItem<FiltroGastos>).last);
+        await tester.pumpAndSettle();
+      }
+
+      await editarPeriodo();
+      await tester.enterText(campos.first, '01/01/0999');
+      await tester.enterText(campos.last, '01/01/0999');
+      await tester.tap(ok);
+      await tester.pumpAndSettle();
+      await editarPeriodo();
+      expect(
+        tester.widget<TextField>(campos.first).controller!.text,
+        '01/01/0999',
+      );
+      await tester.tap(ok);
+      await tester.pumpAndSettle();
+      expect(campos, findsNothing);
     },
   );
 }

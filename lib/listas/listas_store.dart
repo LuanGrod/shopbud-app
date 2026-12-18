@@ -39,7 +39,7 @@ class ListasStore extends ChangeNotifier {
       );
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 12 || db.userVersion < 0) {
+        if (db.userVersion > 13 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -106,6 +106,12 @@ class ListasStore extends ChangeNotifier {
         if (db.userVersion == 11) {
           db.execute(_esquemaReaproveitamento);
           db.userVersion = 12;
+        }
+        if (db.userVersion == 12) {
+          db.execute(
+            "CREATE INDEX IF NOT EXISTS compras_pagas_data ON compras(confirmado_em) WHERE estado='finalizada'",
+          );
+          db.userVersion = 13;
         }
       });
       final prefs = db

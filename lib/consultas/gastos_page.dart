@@ -6,7 +6,7 @@ import '../listas/listas_store.dart';
 import 'periodo.dart';
 
 String _data(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year.toString().padLeft(4, '0')}';
 String _rotulo(PeriodoGastos p) => p.inicio == p.fim
     ? _data(p.inicio)
     : '${_data(p.inicio)} a ${_data(p.fim)}';
@@ -22,6 +22,39 @@ class _GastosPageState extends State<GastosPage> {
   FiltroGastos filtro = FiltroGastos.mesAtual;
   PeriodoGastos? personalizado;
 
+  late GastosPeriodo dados = carregar();
+  late final AppLifecycleListener ciclo;
+  GastosPeriodo carregar() => widget.store.gastosNoPeriodo(
+    filtro,
+    DateTime.now(),
+    personalizado: personalizado,
+  );
+  void atualizar() => setState(() => dados = carregar());
+
+  @override
+  void initState() {
+    super.initState();
+    ciclo = AppLifecycleListener(onResume: atualizar);
+    widget.store.addListener(atualizar);
+  }
+
+  @override
+  void didUpdateWidget(GastosPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.store != oldWidget.store) {
+      oldWidget.store.removeListener(atualizar);
+      widget.store.addListener(atualizar);
+      dados = carregar();
+    }
+  }
+
+  @override
+  void dispose() {
+    ciclo.dispose();
+    widget.store.removeListener(atualizar);
+    super.dispose();
+  }
+
   Future<void> selecionar(FiltroGastos proximo) async {
     if (proximo == FiltroGastos.personalizado) {
       final datas = await showDialog<PeriodoGastos>(
@@ -31,16 +64,12 @@ class _GastosPageState extends State<GastosPage> {
       if (!mounted || datas == null) return;
       personalizado = datas;
     }
-    setState(() => filtro = proximo);
+    filtro = proximo;
+    atualizar();
   }
 
   @override
   Widget build(BuildContext context) {
-    final dados = widget.store.gastosNoPeriodo(
-      filtro,
-      DateTime.now(),
-      personalizado: personalizado,
-    );
     final tema = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -233,11 +262,13 @@ class _IntervaloDialogState extends State<_IntervaloDialog> {
             onChanged: (v) => fim = v,
             validator: (v) {
               final ultima = ler(v ?? '');
-              if (ultima == null)
+              if (ultima == null) {
                 return 'Informe uma data válida (dd/mm/aaaa).';
+              }
               final primeira = ler(inicio);
-              if (primeira != null && ultima.isBefore(primeira))
+              if (primeira != null && ultima.isBefore(primeira)) {
                 return 'A data final deve ser igual ou posterior à inicial.';
+              }
               return null;
             },
           ),
@@ -251,8 +282,9 @@ class _IntervaloDialogState extends State<_IntervaloDialog> {
       ),
       TextButton(
         onPressed: () {
-          if (form.currentState!.validate())
+          if (form.currentState!.validate()) {
             Navigator.pop(context, PeriodoGastos(ler(inicio)!, ler(fim)!));
+          }
         },
         child: const Text('Aplicar período'),
       ),
