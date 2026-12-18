@@ -1,10 +1,10 @@
 # P02 · Consultar menor e último preço comparável
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [P01](01-buscar-e-consultar-o-produto.md), [C03](../../compra/issues/03-conferir-valores-e-precos-ausentes.md)
 
-Decisão humana antes de concluir — Q6. Prosseguir nos critérios independentes.
+As decisões de produto necessárias estão confirmadas.
 
 ## Objetivo e contexto
 
@@ -14,7 +14,7 @@ Como pessoa que faz compras, quero ver o preço de referência sem sair do campo
 
 - [ ] No painel de preço mostrar menor com loja e data acima do teclado antes de digitar. No detalhe oferecer também último comparável. Referências vêm de finalizadas. Mostrar diferença ou ausência de histórico sem preencher preço atual.
 
-- [ ] Respeitar apresentação comparável. Proposta para empate de menor preço: usar a ocorrência mais recente. Mostrar “Ainda sem histórico de preço” quando cabível.
+- [ ] Respeitar apresentação comparável. Usar a ocorrência mais recente no empate de menor preço. Mostrar “Ainda sem histórico de preço” quando cabível.
 
 - [ ] Exibir o valor final pago separadamente dos preços individuais. Em dados históricos compatíveis com preço ausente, sinalizar “Não informado”, omitir essa linha de recordes e indicar subtotal parcial.
 

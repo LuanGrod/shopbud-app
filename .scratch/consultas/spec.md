@@ -34,7 +34,7 @@ Separar Produtos das consultas de Dashboard e Histórico. A busca abre o detalhe
 
 - No painel de preço mostrar menor com loja e data acima do teclado antes de digitar. No detalhe oferecer também último comparável. Referências vêm de finalizadas. Mostrar diferença ou ausência de histórico sem preencher preço atual.
 
-- Respeitar apresentação comparável. Proposta para empate de menor preço: usar a ocorrência mais recente. Mostrar “Ainda sem histórico de preço” quando cabível.
+- Comparar o mesmo produto, mesma apresentação e mesma marca. Se ambas as marcas estiverem vazias, exigir unidade e apresentação coincidentes. Em empate de menor preço, usar a ocorrência mais recente. Mostrar “Ainda sem histórico de preço” quando cabível.
 
 - Exibir o valor final pago separadamente dos preços individuais. Em dados históricos compatíveis com preço ausente, sinalizar “Não informado”, omitir essa linha de recordes e indicar subtotal parcial.
 

@@ -34,7 +34,7 @@ Tickets afetados — C03.
 
 ## Q6 · O que constitui a mesma apresentação?
 
-Propor mesmo produto, marca quando informada, unidade e conteúdo da embalagem compatíveis. Não inferir equivalência quando falta informação relevante. Validar marca ausente e política de empate antes de liberar recordes.
+**Confirmado pelo dono do produto.** Comparar preços de um mesmo produto com a mesma marca e a mesma apresentação. Quando ambas as marcas estiverem vazias, comparar apenas se unidade e apresentação corresponderem. Em empate de menor preço, mostrar data e loja da ocorrência mais recente.
 
 Tickets afetados — P02.
 
