@@ -4,7 +4,7 @@ Status: needs-info
 
 Blocked by: [C03](../../compra/issues/03-conferir-valores-e-precos-ausentes.md)
 
-Decisão humana antes de concluir — Q2, Q3. Q9 confirmada: bloquear a confirmação quando todas as quantidades forem zero. Prosseguir nos critérios independentes.
+Decisão humana antes de concluir — Q3. Q9 confirmada: bloquear a confirmação quando todas as quantidades forem zero. Prosseguir nos critérios independentes.
 
 ## Objetivo e contexto
 

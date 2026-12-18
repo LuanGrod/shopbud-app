@@ -46,7 +46,7 @@ Iniciar pela lista, percorrer um corredor por tela, abrir detalhes em painel inf
 
 - No modo unitário multiplicar pela quantidade na unidade do preço. No modo total usar diretamente o valor informado, inclusive preço de atacado. Embalagem e quantidade são independentes. Salvar preço preserva quantidade. Alterar a quantidade no modo total mantém o preço total digitado e recalcula o equivalente por unidade. Arredondar ao centavo por linha, metade para cima, antes de somar.
 
-- Fixar subtotal do corredor e total geral. Quantidade positiva sem preço exibe “Não informado”. Somar apenas valores conhecidos e indicar total parcial. Contagem abre afetados de todos os corredores.
+- Fixar subtotal do corredor e total geral. Quantidade positiva sem preço exibe “Não informado”. Zero explicitamente confirmado é preço informado e vale para o menor preço. Somar apenas valores conhecidos e indicar total parcial. Contagem abre afetados de todos os corredores.
 
 ## Dados e transições
 

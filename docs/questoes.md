@@ -10,7 +10,7 @@ Tickets afetados — P03.
 
 ## Q2 · Preço explicitamente zero pode confirmar?
 
-Propor distinguir gratuidade explícita de campo vazio e pedir confirmação do zero. Afeta mínimo de preço e validação no caixa.
+**Confirmado pelo dono do produto.** Aceitar R$ 0,00 digitado e confirmado explicitamente e incluí-lo na referência de menor preço. Campo vazio permanece ausente e impede a finalização de uma variação positiva.
 
 Tickets afetados — C03, H01, P02.
 

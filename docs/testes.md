@@ -100,7 +100,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-c03-02"></a>
 
-**T-C03-02.** Com duas linhas sem preço em corredores distintos conferir “Aguardando preços”, informar R$ 7,29 em uma com dois pacotes e ver R$ 14,58 parcial. Abrir a contagem e zerar a outra linha. O total passa a completo. Zerar os pacotes retira R$ 14,58.
+**T-C03-02.** Comparar preço vazio com R$ 0,00 digitado e confirmado. Só o vazio conta como ausente. Com duas linhas sem preço em corredores distintos conferir “Aguardando preços”, informar R$ 7,29 em uma com dois pacotes e ver R$ 14,58 parcial. Abrir a contagem e zerar a outra linha. O total passa a completo. Zerar os pacotes retira R$ 14,58.
 
 ### H01 · Confirmar no caixa uma única vez
 

@@ -4,7 +4,7 @@ Status: needs-info
 
 Blocked by: [P01](01-buscar-e-consultar-o-produto.md), [C03](../../compra/issues/03-conferir-valores-e-precos-ausentes.md)
 
-Decisão humana antes de concluir — Q2, Q6. Prosseguir nos critérios independentes.
+Decisão humana antes de concluir — Q6. Prosseguir nos critérios independentes.
 
 ## Objetivo e contexto
 

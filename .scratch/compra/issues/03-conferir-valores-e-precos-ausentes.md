@@ -1,10 +1,10 @@
 # C03 · Conferir valores e preços ausentes
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [C02](02-marcar-produtos-e-acrescentar-variacoes.md)
 
-Decisão humana antes de concluir — Q2. Prosseguir nos critérios independentes.
+As decisões de produto necessárias estão confirmadas.
 
 ## Objetivo e contexto
 
