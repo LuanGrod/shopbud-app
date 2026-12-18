@@ -4,9 +4,23 @@ import 'package:camera/camera.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<String?> fotografarEtiqueta(BuildContext context) => Navigator.of(
-  context,
-).push<String>(MaterialPageRoute(builder: (_) => const _CameraEtiqueta()));
+Future<void> _liberacao = Future.value();
+
+Future<String?> fotografarEtiqueta(BuildContext context) async {
+  final rota = MaterialPageRoute<String>(
+    builder: (_) => const _CameraEtiqueta(),
+  );
+  final texto = await Navigator.of(context).push(rota);
+  await rota.completed;
+  return texto;
+}
+
+/// O widget permanece montado por alguns frames após a pessoa tocar em Voltar.
+void devolverTextoDaCamera(BuildContext context, String texto) {
+  if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
+    Navigator.pop(context, texto);
+  }
+}
 
 class _CameraEtiqueta extends StatefulWidget {
   const _CameraEtiqueta();
@@ -31,6 +45,8 @@ class _CameraEtiquetaState extends State<_CameraEtiqueta>
 
   Future<void> abrir() async {
     try {
+      await _liberacao;
+      if (!mounted || interrompida) return;
       final cameras = await availableCameras();
       if (!mounted || interrompida) return;
       if (cameras.isEmpty) throw StateError('Sem câmera');
@@ -71,7 +87,9 @@ class _CameraEtiquetaState extends State<_CameraEtiqueta>
         final motor = TextRecognizer(script: TextRecognitionScript.latin);
         try {
           final texto = await motor.processImage(InputImage.fromFile(arquivo));
-          if (mounted && !interrompida) Navigator.pop(context, texto.text);
+          if (mounted && !interrompida) {
+            devolverTextoDaCamera(context, texto.text);
+          }
         } finally {
           await motor.close();
         }
@@ -86,7 +104,11 @@ class _CameraEtiquetaState extends State<_CameraEtiqueta>
   void liberar() {
     final antiga = camera;
     camera = null;
-    antiga?.dispose();
+    if (antiga != null) {
+      _liberacao = antiga.dispose().catchError((Object erro) {
+        debugPrint('Não foi possível liberar a câmera: ${erro.runtimeType}');
+      });
+    }
   }
 
   @override

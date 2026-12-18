@@ -515,6 +515,13 @@ class _DetalhesState extends State<_Detalhes> {
                               : referenciaDoCampo,
                           helperMaxLines: 8,
                           suffixIcon: BotaoEtiqueta(
+                            unidadeDoPreco: switch (modo) {
+                              ModoPreco.total => null,
+                              ModoPreco.unitario => unidade,
+                              ModoPreco.porReferencia => unidadeReferencia(
+                                unidade,
+                              ),
+                            },
                             aplicar: (valor) {
                               campoPreco.text = valor;
                               setState(() => preco = valor);
