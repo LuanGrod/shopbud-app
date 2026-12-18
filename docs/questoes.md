@@ -1,0 +1,57 @@
+# Questões de produto
+
+As propostas abaixo aguardam o dono do produto. O trabalho independente pode prosseguir. As questões Q7 e Q8 podem ficar para depois da primeira entrega funcional.
+
+## Q1 · O que significa último ano?
+
+Preferir ano civil anterior e identificar o intervalo com datas. Em 18/12/2026 comparar 01/01–31/12/2025 com a alternativa móvel de 12 meses. Muda o total e os pontos de fronteira.
+
+Tickets afetados — P03.
+
+## Q2 · Preço explicitamente zero pode confirmar?
+
+Propor distinguir gratuidade explícita de campo vazio e pedir confirmação do zero. Afeta mínimo de preço e validação no caixa.
+
+Tickets afetados — C03, H01, P02.
+
+## Q3 · Como tratar valor pago diferente da soma?
+
+Propor iniciar o pago pela soma completa e solicitar confirmação explícita de eventual valor diferente. Preservar ambos sem rateio nem campo de desconto. Alternativa: exigir igualdade. Com soma de R$ 20 e pago de R$ 19, decidir o que aceitar antes de fechar o caixa e a série de gastos.
+
+Tickets afetados — H01, H03, P03.
+
+## Q4 · Como arredondar frações de centavo?
+
+Propor arredondar metade para cima por linha antes de somar. Duas linhas de R$ 0,025 dariam R$ 0,06, contra R$ 0,05 ao arredondar só o agregado. Validar precisão das quantidades fracionárias e limites de entrada.
+
+Tickets afetados — C03.
+
+## Q5 · Se a quantidade mudar no modo total, qual valor permanece?
+
+Propor conservar o total digitado e recalcular só o equivalente, sinalizando a alteração. Com 630 g por R$ 28,35 passando a 700 g, isso dá R$ 40,50/kg. Manter R$ 45/kg mudaria o total para R$ 31,50.
+
+Tickets afetados — C03.
+
+## Q6 · O que constitui a mesma apresentação?
+
+Propor mesmo produto, marca quando informada, unidade e conteúdo da embalagem compatíveis. Não inferir equivalência quando falta informação relevante. Validar marca ausente e política de empate antes de liberar recordes.
+
+Tickets afetados — P02.
+
+## Q7 · Qual identidade visual assinará o app?
+
+Usar títulos funcionais e tema legível enquanto nome comercial, paleta e referências não chegam. A revisão estética pode esperar sem bloquear o tutorial.
+
+Tickets afetados — A01.
+
+## Q8 · Como tratar produto sem vínculos e sem uso?
+
+Preservar no catálogo por ora. Eventual arquivamento precisa manter compras consultáveis. Remoção do vínculo e ausência de exclusão na consulta de comprados já estão fechadas.
+
+Tickets afetados — L02, P01.
+
+## Q9 · O que fazer com lista sem corredores ou revisão inteiramente pendente?
+
+Propor orientar a criar um corredor antes de iniciar e exigir uma linha positiva para encerrar. Corredor vazio continua válido. Aguardar decisão para os casos de borda.
+
+Tickets afetados — C01, H01.
