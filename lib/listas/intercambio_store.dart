@@ -50,11 +50,7 @@ extension IntercambioListas on ListasStore {
         final id = escolha.id;
         switch (escolha.origem) {
           case OrigemProduto.novo:
-            _db.execute('INSERT INTO produtos(nome,chave) VALUES (?,?)', [
-              nome,
-              normalizarNomeProduto(nome),
-            ]);
-            ids.add(_db.lastInsertRowId);
+            ids.add(_criarProduto(nome));
           case OrigemProduto.catalogo:
             if (!correspondencias(nome).any((p) => p.id == id)) {
               throw const FormatException(

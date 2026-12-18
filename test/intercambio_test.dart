@@ -87,6 +87,55 @@ void main() {
       expect(store.correspondencias('Coca Cola 2L').length, 1);
     },
   );
+  test('Mantém o percurso editável mesmo na posição máxima de SQLite', () {
+    const ultima = 0x7fffffffffffffff;
+    final antigo = ModeloArquivo(
+      'Loja',
+      ['Zebra'],
+      [
+        (
+          nome: 'Primeiro',
+          posicao: ultima,
+          vinculos: [(produto: 0, posicao: ultima)],
+        ),
+      ],
+    );
+    final id = store.importarModelo(antigo, 'Loja', {});
+    store.adicionarCorredor(id, 'Segundo');
+    store.criarProdutoNoCorredor(store.corredores(id).first.id, 'Arroz');
+    final exportado = store.exportarModelo(id);
+    expect(exportado.produtos, ['Zebra', 'Arroz']);
+    expect(exportado.corredores.map((c) => c.posicao), [0, 1]);
+    expect(exportado.corredores.first.vinculos.map((v) => v.posicao), [0, 1]);
+  });
+  testWidgets('Prévia e corredor salvo mostram a mesma ordem alfabética', (
+    t,
+  ) async {
+    final modelo = ModeloArquivo(
+      'Mercado',
+      ['Zebra', 'Arroz'],
+      [
+        (
+          nome: 'Grãos',
+          posicao: 0,
+          vinculos: [(produto: 0, posicao: 0), (produto: 1, posicao: 1)],
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: PreviaModelo(store: store, modelo: modelo),
+      ),
+    );
+    expect(find.text('Arroz, Zebra'), findsOneWidget);
+    await t.tap(find.text('Confirmar importação'));
+    await t.pumpAndSettle();
+    final corredor = store.corredores(store.listas().single.id).single;
+    expect(store.produtosDoCorredor(corredor.id).map((p) => p.nome), [
+      'Arroz',
+      'Zebra',
+    ]);
+  });
   testWidgets('Prévia mostra corredores, exige decisão e admite cancelar', (
     t,
   ) async {

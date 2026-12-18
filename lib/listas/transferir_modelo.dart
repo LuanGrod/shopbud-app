@@ -142,6 +142,18 @@ class _PreviaModeloState extends State<PreviaModelo> {
     }
   }
 
+  String _resumo(CorredorArquivo c) {
+    if (c.vinculos.isEmpty) return 'Corredor vazio';
+    final ordenados = c.vinculos.toList()
+      ..sort((a, b) {
+        final chave = normalizarNomeProduto(
+          widget.modelo.produtos[a.produto],
+        ).compareTo(normalizarNomeProduto(widget.modelo.produtos[b.produto]));
+        return chave == 0 ? a.posicao.compareTo(b.posicao) : chave;
+      });
+    return ordenados.map((v) => widget.modelo.produtos[v.produto]).join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final modelo = widget.modelo;
@@ -160,16 +172,7 @@ class _PreviaModeloState extends State<PreviaModelo> {
             '${modelo.corredores.length} corredores · ${modelo.produtos.length} produtos',
           ),
           for (final c in modelo.corredores)
-            ListTile(
-              title: Text(c.nome),
-              subtitle: Text(
-                c.vinculos.isEmpty
-                    ? 'Corredor vazio'
-                    : c.vinculos
-                          .map((v) => modelo.produtos[v.produto])
-                          .join(', '),
-              ),
-            ),
+            ListTile(title: Text(c.nome), subtitle: Text(_resumo(c))),
           for (final (ref, op) in opcoes.indexed)
             if (op.length > 1)
               DropdownButtonFormField<EscolhaProduto>(

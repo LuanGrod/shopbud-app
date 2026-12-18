@@ -138,16 +138,37 @@ class ListasStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void adicionarCorredor(int lista, String nome) {
-    _db.execute(
-      '''
-      INSERT INTO corredores(lista_id, nome, posicao)
-      SELECT ?, ?, coalesce(max(posicao), -1) + 1 FROM corredores WHERE lista_id = ?
-    ''',
-      [lista, nome.trim(), lista],
+  // Só chamado em transação. Um arquivo externo pode usar até a última
+  // posição SQLite. Compactar na ordem crescente conserva o percurso e UNIQUE.
+  int _proximaPosicao(String tabela, String grupo, int id) {
+    final ultima =
+        _db.select(
+              'SELECT MAX(posicao) AS ultima FROM $tabela WHERE $grupo=?',
+              [id],
+            ).single['ultima']
+            as int?;
+    if (ultima == null) return 0;
+    if (ultima < 0x7fffffffffffffff) return ultima + 1;
+    final linhas = _db.select(
+      'SELECT rowid AS linha FROM $tabela WHERE $grupo=? ORDER BY posicao',
+      [id],
     );
-    notifyListeners();
+    for (final (posicao, row) in linhas.indexed) {
+      _db.execute('UPDATE $tabela SET posicao=? WHERE rowid=?', [
+        posicao,
+        row['linha'],
+      ]);
+    }
+    return linhas.length;
   }
+
+  void adicionarCorredor(int lista, String nome) => _alterar(() {
+    _db.execute('INSERT INTO corredores(lista_id,nome,posicao) VALUES(?,?,?)', [
+      lista,
+      nome.trim(),
+      _proximaPosicao('corredores', 'lista_id', lista),
+    ]);
+  });
 
   void moverCorredor(int lista, int de, int para) {
     if (de == para) return;

@@ -44,13 +44,16 @@ extension CatalogoLocal on ListasStore {
     [origem, origem, produto],
   );
 
-  void criarProdutoNoCorredor(int corredor, String nome) => _alterar(() {
+  int _criarProduto(String nome) {
     _db.execute('INSERT INTO produtos(nome, chave) VALUES (?, ?)', [
       nome.trim(),
       normalizarNomeProduto(nome),
     ]);
-    _vincular(corredor, _db.lastInsertRowId);
-  });
+    return _db.lastInsertRowId;
+  }
+
+  void criarProdutoNoCorredor(int corredor, String nome) =>
+      _alterar(() => _vincular(corredor, _criarProduto(nome)));
 
   void vincularProduto(int corredor, int produto) =>
       _alterar(() => _vincular(corredor, produto));
@@ -59,10 +62,10 @@ extension CatalogoLocal on ListasStore {
     _db.execute(
       '''
       INSERT INTO vinculos(corredor_id, produto_id, posicao)
-      SELECT ?, ?, coalesce(max(posicao), -1) + 1 FROM vinculos WHERE corredor_id = ?
+      VALUES(?,?,?)
       ON CONFLICT(corredor_id, produto_id) DO NOTHING
       ''',
-      [corredor, produto, corredor],
+      [corredor, produto, _proximaPosicao('vinculos', 'corredor_id', corredor)],
     );
   }
 
@@ -78,12 +81,19 @@ extension CatalogoLocal on ListasStore {
     _db.execute(
       '''
       UPDATE vinculos SET corredor_id = ?,
-        posicao = (SELECT coalesce(max(posicao), -1) + 1 FROM vinculos WHERE corredor_id = ?)
+        posicao = ?
       WHERE corredor_id = ? AND produto_id = ?
         AND EXISTS (SELECT 1 FROM corredores a JOIN corredores b ON a.lista_id = b.lista_id
                     WHERE a.id = ? AND b.id = ?)
       ''',
-      [destino, destino, origem, produto, origem, destino],
+      [
+        destino,
+        _proximaPosicao('vinculos', 'corredor_id', destino),
+        origem,
+        produto,
+        origem,
+        destino,
+      ],
     );
     if (_db.updatedRows == 0) {
       throw StateError('O vínculo ou o corredor não pertence à lista.');
