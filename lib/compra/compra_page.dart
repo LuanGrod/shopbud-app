@@ -1,0 +1,207 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+import '../aparencia/tema.dart';
+import '../listas/listas_store.dart';
+
+void _executar(BuildContext context, VoidCallback acao) {
+  String erro;
+  try {
+    acao();
+    return;
+  } on CondicaoDaCompra catch (e) {
+    erro = e.mensagem;
+  } on SqliteException {
+    erro = 'Falha ao salvar a compra. Tente novamente.';
+  }
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+}
+
+void _abrir(BuildContext context, ListasStore store, int id) {
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => CompraPage(store: store, compra: id),
+    ),
+  );
+}
+
+Future<bool> _confirmarDescarte(
+  BuildContext context,
+  CompraAtiva ativa,
+) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Descartar compra?'),
+        content: Text(
+          'A compra em andamento em ${ativa.loja} será descartada. Sua lista será preservada.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+Future<void> iniciarPelaLista(
+  BuildContext context,
+  ListasStore store,
+  int lista,
+) async {
+  final ativa = store.compraAtiva();
+  if (ativa != null) {
+    final trocar = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Compra em andamento'),
+        content: Text(ativa.loja),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Descartar e iniciar outra'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Retomar'),
+          ),
+        ],
+      ),
+    );
+    if (trocar == null || !context.mounted) return;
+    if (!trocar) {
+      _abrir(context, store, ativa.id);
+      return;
+    }
+    if (!await _confirmarDescarte(context, ativa) || !context.mounted) return;
+  }
+  _executar(
+    context,
+    () => _abrir(
+      context,
+      store,
+      store.iniciarCompra(lista, substituir: ativa?.id),
+    ),
+  );
+}
+
+class ResumoAtiva extends StatelessWidget {
+  const ResumoAtiva({super.key, required this.store, required this.ativa});
+  final ListasStore store;
+  final CompraAtiva ativa;
+  @override
+  Widget build(BuildContext context) => PainelVidro(
+    child: ListTile(
+      title: const Text('Retomar compra'),
+      subtitle: Text(ativa.loja),
+      leading: const Icon(Icons.shopping_cart_outlined),
+      onTap: () => _abrir(context, store, ativa.id),
+      trailing: IconButton(
+        tooltip: 'Descartar compra',
+        icon: const Icon(Icons.close),
+        onPressed: () async {
+          if (await _confirmarDescarte(context, ativa) && context.mounted) {
+            _executar(context, () => store.descartarCompra(ativa.id));
+          }
+        },
+      ),
+    ),
+  );
+}
+
+class CompraPage extends StatelessWidget {
+  const CompraPage({super.key, required this.store, required this.compra});
+  final ListasStore store;
+  final int compra;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (_, _) {
+      final ativa = store.compraAtiva();
+      if (ativa == null || ativa.id != compra) {
+        return Scaffold(
+          appBar: AppBar(),
+          body: const Center(child: Text('Esta compra foi encerrada.')),
+        );
+      }
+      final percurso = store.percursoDaCompra(compra);
+      final index = percurso.indexWhere((e) => e.posicao == ativa.posicaoAtual);
+      final etapa = percurso[index];
+      final linhas = store.linhasDoCorredor(etapa.id);
+      void visitar(int id) =>
+          _executar(context, () => store.visitarCorredor(compra, id));
+      return Scaffold(
+        appBar: AppBar(
+          flexibleSpace: const CabecalhoVidro(),
+          title: Text(ativa.loja),
+        ),
+        body: FundoVidro(
+          child: Column(
+            children: [
+              PainelVidro(
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Corredor anterior',
+                      onPressed: index == 0
+                          ? null
+                          : () => visitar(percurso[index - 1].id),
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    Expanded(
+                      child: DropdownButton<int>(
+                        value: etapa.id,
+                        isExpanded: true,
+                        items: [
+                          for (final (i, e) in percurso.indexed)
+                            DropdownMenuItem(
+                              value: e.id,
+                              child: Text(
+                                '${i + 1}. ${e.nome}',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (id) {
+                          if (id != null) visitar(id);
+                        },
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Próximo corredor',
+                      onPressed: index + 1 == percurso.length
+                          ? null
+                          : () => visitar(percurso[index + 1].id),
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: linhas.isEmpty
+                    ? const Center(child: Text('Corredor vazio.'))
+                    : ListView.builder(
+                        itemCount: linhas.length,
+                        itemBuilder: (_, i) => PainelVidro(
+                          child: ListTile(
+                            title: Text(linhas[i].nome),
+                            subtitle: const Text('Pendente'),
+                            trailing: Text('${linhas[i].quantidade}'),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

@@ -5,6 +5,7 @@ import 'nome_produto.dart';
 import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
+part '../compra/compra_store.dart';
 part 'intercambio_store.dart';
 
 enum TemaApp { sistema, claro, escuro }
@@ -23,7 +24,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 4 || db.userVersion < 0) {
+        if (db.userVersion > 5 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -57,6 +58,10 @@ class ListasStore extends ChangeNotifier {
           db.execute('''CREATE TABLE preferencias(id INTEGER PRIMARY KEY CHECK(id=1), tema TEXT NOT NULL DEFAULT 'sistema', tutorial_visto INTEGER NOT NULL DEFAULT 0);
             INSERT INTO preferencias(id) VALUES(1);''');
           db.userVersion = 4;
+        }
+        if (db.userVersion == 4) {
+          db.execute(_esquemaCompras);
+          db.userVersion = 5;
         }
       });
       final prefs = db

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/configuracoes.dart';
+import '../compra/compra_page.dart';
 import '../aparencia/tema.dart';
 import '../aparencia/capa.dart';
 import 'listas_store.dart';
@@ -43,10 +44,11 @@ class ListasPage extends StatelessWidget {
       listenable: store,
       builder: (_, _) {
         final listas = store.listas();
+        final ativa = store.compraAtiva();
         return FundoVidro(
           child: ListView.builder(
             padding: const EdgeInsets.only(bottom: 88),
-            itemCount: listas.length + 1,
+            itemCount: listas.length + (ativa == null ? 1 : 2),
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Capa(
@@ -58,7 +60,10 @@ class ListasPage extends StatelessWidget {
                             : '${listas.length} lojas no seu percurso'),
                 );
               }
-              final lista = listas[index - 1];
+              if (ativa != null && index == 1) {
+                return ResumoAtiva(store: store, ativa: ativa);
+              }
+              final lista = listas[index - (ativa == null ? 1 : 2)];
               return PainelVidro(
                 child: ListTile(
                   leading: CircleAvatar(
@@ -183,6 +188,11 @@ class PercursoPage extends StatelessWidget {
           flexibleSpace: const CabecalhoVidro(),
           title: Text(lista.nome),
           actions: [
+            IconButton(
+              tooltip: 'Iniciar compra',
+              icon: const Icon(Icons.shopping_cart_checkout),
+              onPressed: () => iniciarPelaLista(context, store, listaId),
+            ),
             PopupMenuButton<String>(
               tooltip: 'Opções da lista',
               itemBuilder: (_) => const [
