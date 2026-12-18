@@ -32,6 +32,8 @@ Executar com o dono do S24 uma única rodada física. Incluir a criação, renom
 
 - Na compra de ensaio, cadastrar Bandeja (bdj), selecionar a unidade na edição da variação e conferir duas bandejas após reabrir o Shopbud. [T-A02-01](../../../docs/testes.md#t-a02-01)
 
+No S24, conferir T-A03-01 em instalação limpa e modo avião com Wi-Fi desligado. Medir o tempo entre concluir a fala e exibir o texto na primeira captura e na repetição. Registrar o tamanho do pacote e do app antes/depois do primeiro uso. Ditar “Adiciona feijão”, corrigir e salvar como produto, ditar um nome de corredor, cancelar outro ditado e negar o microfone em nova tentativa. O dono do aparelho cuida das permissões e da rede. Registrar a precisão observada com fala natural em português.
+
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)

@@ -1,6 +1,6 @@
 # 0005 · Recursos Android sem rede
 
-**Status** — Capacidades confirmadas, fornecedores propostos.
+**Status** — Ditado implementado com Vosk embarcado. Demais fornecedores propostos.
 
 ## Contexto
 
@@ -11,6 +11,12 @@ Ditado e leitura de etiqueta precisam funcionar sem enviar dados. Permissão, mo
 Reconhecimento de fala local do sistema depende da disponibilidade no aparelho. Modelo de fala pt-BR distribuído junto ao app amplia cobertura e tamanho. Para OCR, modelo empacotado evita aguardar download inicial.
 
 Testar em instalação limpa e modo avião. Selecionar capacidade comprovadamente local. Se o sistema não garantir voz offline nos aparelhos suportados, avaliar um motor embarcado antes de aceitar o recurso. Para notificações, derivar um único aviso da compra ativa e revalidar o destino ao tocar.
+
+## Ditado de nomes no Android
+
+A03 embarca o modelo português compacto e o motor Vosk no APK. A versão original do ZIP e seu SHA-256 constam nos [créditos distribuídos com o aplicativo](../../android/app/src/main/assets/licencas/ditado.txt). O modelo acrescenta cerca de 32 MiB compactados e usa cerca de 51 MiB adicionais no espaço do app após a primeira extração. O motor abre a cópia local em uma fila de trabalho, sem depender de um serviço de voz do aparelho. [Catálogo de modelos](https://alphacephei.com/vosk/models) · [Vosk no Android](https://alphacephei.com/vosk/android)
+
+Cada toque no microfone inicia uma captura de até 12 segundos. O app recebe PCM mono a 16 kHz em memória, transcreve após o toque em Concluir ou ao atingir o prazo e oferece o texto no mesmo campo para edição. A remoção do diálogo e a ida para segundo plano liberam a captura. O salvamento continua sendo uma ação explícita do formulário.
 
 ## Consequências, riscos e verificação
 
