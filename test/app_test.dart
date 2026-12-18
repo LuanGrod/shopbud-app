@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopbud/main.dart';
 import 'package:shopbud/listas/listas_store.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 void main() {
   testWidgets('Oferece criar a primeira lista quando não há filiais', (
@@ -68,6 +69,10 @@ void main() {
       expect(segunda, lessThan(terceira));
 
       await tocar('Padaria');
+      expect(
+        find.bySemanticsLabel('Padaria, Alabarce Centro, posição 1 de 3'),
+        findsOneWidget,
+      );
       expect(find.text('Nenhum produto neste corredor.'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -86,4 +91,42 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('Mantém o nome digitado e permite salvar após falha de escrita', (
+    tester,
+  ) async {
+    final pasta = Directory.systemTemp.createTempSync('shopbud-falha-');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final caminho = '${pasta.path}/ensaio.sqlite';
+    final store = ListasStore.abrir(caminho)..criarLista('Filial Centro');
+    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpAndSettle();
+
+    Future<void> tocar(Finder alvo) async {
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    await tocar(find.text('Filial Centro'));
+    await tocar(find.byTooltip('Opções da lista'));
+    await tocar(find.text('Renomear lista'));
+    await tester.enterText(find.byType(TextField), 'Filial Norte');
+    final concorrente = sqlite3.open(caminho);
+    try {
+      concorrente.execute('BEGIN IMMEDIATE');
+      await tocar(find.text('Salvar'));
+      expect(find.text('Falha ao salvar. Tente novamente.'), findsOneWidget);
+      expect(find.text('Filial Norte'), findsOneWidget);
+      expect(find.text('Filial Centro'), findsOneWidget);
+    } finally {
+      concorrente.close();
+    }
+
+    await tocar(find.text('Salvar'));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Filial Norte'), findsOneWidget);
+    expect(find.text('Filial Centro'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
 }

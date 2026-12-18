@@ -56,6 +56,9 @@ class ListasStore extends ChangeNotifier {
 
   List<Lista> listas() => _nomes('SELECT id, nome FROM listas ORDER BY id', []);
 
+  Lista? listaPorId(int id) =>
+      _nomes('SELECT id, nome FROM listas WHERE id = ?', [id]).firstOrNull;
+
   List<Corredor> corredores(int lista) => _nomes(
     'SELECT id, nome FROM corredores WHERE lista_id = ? ORDER BY posicao',
     [lista],

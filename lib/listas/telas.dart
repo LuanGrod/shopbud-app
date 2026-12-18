@@ -105,7 +105,7 @@ class PercursoPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (_, _) {
-      final lista = store.listas().where((l) => l.id == listaId).firstOrNull;
+      final lista = store.listaPorId(listaId);
       if (lista == null) return const SizedBox.shrink();
       final corredores = store.corredores(listaId);
       return Scaffold(
@@ -175,7 +175,13 @@ class PercursoPage extends StatelessWidget {
                       context,
                       MaterialPageRoute<void>(
                         builder: (_) => Scaffold(
-                          appBar: AppBar(title: Text(corredor.nome)),
+                          appBar: AppBar(
+                            title: Text(
+                              corredor.nome,
+                              semanticsLabel:
+                                  '${corredor.nome}, ${lista.nome}, posição ${index + 1} de ${corredores.length}',
+                            ),
+                          ),
                           body: const Center(
                             child: Text('Nenhum produto neste corredor.'),
                           ),
