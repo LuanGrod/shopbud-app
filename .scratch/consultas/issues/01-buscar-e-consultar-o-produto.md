@@ -1,6 +1,6 @@
 # P01 · Buscar e consultar o produto
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [H01](../../caixa/issues/01-confirmar-no-caixa-uma-unica-vez.md)
 
@@ -12,9 +12,9 @@ Como pessoa que faz compras, quero encontrar tanto um produto já comprado quant
 
 ## Escopo e aceite
 
-- [ ] Uma busca normalizada cobre nome, marca, observação e loja. Incluir produtos só vinculados. Permitir corrigir catálogo, preservar histórico e omitir exclusão na consulta dos já comprados.
+- [x] Uma busca normalizada cobre nome, marca, observação e loja. Incluir produtos só vinculados. Permitir corrigir catálogo, preservar histórico e omitir exclusão na consulta dos já comprados.
 
-- [ ] Detalhe cronológico por data, loja, quantidade, unidade e preço pago. Contar compras distintas por identidade do produto.
+- [x] Detalhe cronológico por data, loja, quantidade, unidade e preço pago. Contar compras distintas por identidade do produto.
 
 ## Como verificar
 
@@ -25,3 +25,7 @@ Como pessoa que faz compras, quero encontrar tanto um produto já comprado quant
 ## Referências
 
 [Especificação](../spec.md#p01) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0004](../../../docs/adr/0004-identidade-compartilhada-e-intercambio.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `a27907c` e ajustes após auditoria em `ac14c26`. A lista de resultados reúne as identidades correspondentes aos quatro campos. O detalhe agrupa as variações por compra e lê os dados congelados da época. A auditoria de aceite apontou falta de evidência de foco, recuperação de falha e reabertura: a jornada agora abre Produtos pela home, bloqueia a escrita por uma segunda conexão SQLite, tenta salvar novamente, verifica o foco da busca e reabre a base em arquivo. A auditoria de qualidade levou ao compartilhamento da leitura da variação histórica com H03. O custo da busca em históricos de grande volume continua sem medição no S24. A suíte de 52 testes, a análise e a formatação passaram no notebook. Validação física concentrada no A06.
