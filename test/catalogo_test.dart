@@ -104,6 +104,7 @@ void main() {
     inicial.dispose();
     final v2 = sqlite3.open(arquivo);
     v2.execute("UPDATE produtos SET chave = 'ovos 1 duzia'");
+    v2.execute('DROP TABLE preferencias');
     v2.userVersion = 2;
     v2.close();
     final migrado = ListasStore.abrir(arquivo);
@@ -139,7 +140,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpWidget(
+      MainApp(abrir: () async => store..concluirTutorial()),
+    );
     await tester.pumpAndSettle();
     await tocar(find.text('Loja'));
     await tocar(find.text('Entrada'));
@@ -175,7 +178,9 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tester.pumpWidget(MainApp(abrir: () async => store));
+      await tester.pumpWidget(
+        MainApp(abrir: () async => store..concluirTutorial()),
+      );
       await tester.pumpAndSettle();
       await tocar(find.text(filial.nome));
       await tocar(find.text(corredor.nome));

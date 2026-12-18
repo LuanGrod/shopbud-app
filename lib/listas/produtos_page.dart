@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import '../aparencia/tema.dart';
 import 'listas_store.dart';
 
 enum _AcaoProduto { mover, remover }
@@ -94,52 +95,62 @@ class ProdutosPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      flexibleSpace: const CabecalhoVidro(),
       title: Text(
         corredor.nome,
         semanticsLabel:
             '${corredor.nome}, ${lista.nome}, posição $posicao de $totalCorredores',
       ),
     ),
-    body: ListenableBuilder(
-      listenable: store,
-      builder: (_, _) {
-        final produtos = store.produtosDoCorredor(corredor.id);
-        if (produtos.isEmpty) {
-          return const Center(child: Text('Nenhum produto neste corredor.'));
-        }
-        final repetidos = _nomesRepetidos(produtos);
-        return ListView.builder(
-          padding: const EdgeInsets.only(bottom: 88),
-          itemCount: produtos.length,
-          itemBuilder: (_, index) {
-            final produto = produtos[index];
-            final cadastro = repetidos.contains(produto.nome)
-                ? 'Cadastro ${produto.id}'
-                : null;
-            final rotulo = cadastro == null
-                ? produto.nome
-                : '${produto.nome}, $cadastro';
-            return ListTile(
-              title: Text(produto.nome),
-              subtitle: cadastro == null ? null : Text(cadastro),
-              trailing: PopupMenuButton<_AcaoProduto>(
-                tooltip: 'Opções de $rotulo',
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: _AcaoProduto.mover,
-                    child: Text('Mover para outro corredor'),
+    body: FundoVidro(
+      child: SizedBox.expand(
+        child: ListenableBuilder(
+          listenable: store,
+          builder: (_, _) {
+            final produtos = store.produtosDoCorredor(corredor.id);
+            if (produtos.isEmpty) {
+              return const Center(
+                child: Text('Nenhum produto neste corredor.'),
+              );
+            }
+            final repetidos = _nomesRepetidos(produtos);
+            return ListView.builder(
+              padding: const EdgeInsets.only(bottom: 88),
+              itemCount: produtos.length,
+              itemBuilder: (_, index) {
+                final produto = produtos[index];
+                final cadastro = repetidos.contains(produto.nome)
+                    ? 'Cadastro ${produto.id}'
+                    : null;
+                final rotulo = cadastro == null
+                    ? produto.nome
+                    : '${produto.nome}, $cadastro';
+                return PainelVidro(
+                  child: ListTile(
+                    title: Text(produto.nome),
+                    subtitle: cadastro == null ? null : Text(cadastro),
+                    trailing: PopupMenuButton<_AcaoProduto>(
+                      tooltip: 'Opções de $rotulo',
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: _AcaoProduto.mover,
+                          child: Text('Mover para outro corredor'),
+                        ),
+                        PopupMenuItem(
+                          value: _AcaoProduto.remover,
+                          child: Text('Remover deste corredor'),
+                        ),
+                      ],
+                      onSelected: (acao) =>
+                          _editar(context, produto, acao, rotulo),
+                    ),
                   ),
-                  PopupMenuItem(
-                    value: _AcaoProduto.remover,
-                    child: Text('Remover deste corredor'),
-                  ),
-                ],
-                onSelected: (acao) => _editar(context, produto, acao, rotulo),
-              ),
+                );
+              },
             );
           },
-        );
-      },
+        ),
+      ),
     ),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => showDialog<void>(

@@ -11,7 +11,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MainApp(abrir: () async => ListasStore.abrir(':memory:')),
+      MainApp(
+        abrir: () async => ListasStore.abrir(':memory:')..concluirTutorial(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Nova lista'), findsOneWidget);
@@ -27,7 +29,9 @@ void main() {
       Future<void> abrirAplicativo() async {
         await tester.pumpWidget(
           MainApp(
-            abrir: () async => ListasStore.abrir('${pasta.path}/ensaio.sqlite'),
+            abrir: () async =>
+                ListasStore.abrir('${pasta.path}/ensaio.sqlite')
+                  ..concluirTutorial(),
           ),
         );
         await tester.pumpAndSettle();
@@ -99,7 +103,9 @@ void main() {
     addTearDown(() => pasta.deleteSync(recursive: true));
     final caminho = '${pasta.path}/ensaio.sqlite';
     final store = ListasStore.abrir(caminho)..criarLista('Filial Centro');
-    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpWidget(
+      MainApp(abrir: () async => store..concluirTutorial()),
+    );
     await tester.pumpAndSettle();
 
     Future<void> tocar(Finder alvo) async {

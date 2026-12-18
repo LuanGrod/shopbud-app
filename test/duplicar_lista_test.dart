@@ -48,7 +48,9 @@ void main() {
     tester,
   ) async {
     final store = ListasStore.abrir(':memory:')..criarLista('Alabarce');
-    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpWidget(
+      MainApp(abrir: () async => store..concluirTutorial()),
+    );
     await tester.pumpAndSettle();
     Future<void> tocar(Finder item) async {
       await tester.tap(item);
@@ -73,7 +75,9 @@ void main() {
     tester,
   ) async {
     final store = ListasStore.abrir(':memory:')..criarLista('Alabarce');
-    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpWidget(
+      MainApp(abrir: () async => store..concluirTutorial()),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Alabarce'));
     await tester.pumpAndSettle();

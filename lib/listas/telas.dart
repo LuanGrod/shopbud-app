@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import '../aparencia/configuracoes.dart';
+import '../aparencia/tema.dart';
+import '../aparencia/capa.dart';
 import 'listas_store.dart';
 import 'nome_dialog.dart';
 import 'produtos_page.dart';
@@ -13,8 +16,22 @@ class ListasPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Minhas listas'),
+      flexibleSpace: const CabecalhoVidro(),
+      title: const Text(
+        'Shopbud',
+        style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -1),
+      ),
       actions: [
+        IconButton(
+          tooltip: 'Configurações',
+          icon: const Icon(Icons.tune_rounded),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => Configuracoes(store: store),
+            ),
+          ),
+        ),
         IconButton(
           tooltip: 'Importar modelo',
           icon: const Icon(Icons.file_open_outlined),
@@ -26,28 +43,43 @@ class ListasPage extends StatelessWidget {
       listenable: store,
       builder: (_, _) {
         final listas = store.listas();
-        if (listas.isEmpty) {
-          return const Center(
-            child: Text('Crie sua primeira lista de compras.'),
-          );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.only(bottom: 88),
-          itemCount: listas.length,
-          itemBuilder: (context, index) {
-            final lista = listas[index];
-            return ListTile(
-              leading: const Icon(Icons.store_outlined),
-              title: Text(lista.nome),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => PercursoPage(store: store, listaId: lista.id),
+        return FundoVidro(
+          child: ListView.builder(
+            padding: const EdgeInsets.only(bottom: 88),
+            itemCount: listas.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Capa(
+                  titulo: 'Minhas listas',
+                  detalhe: listas.isEmpty
+                      ? 'Crie sua primeira lista de compras.'
+                      : (listas.length == 1
+                            ? '1 loja no seu percurso'
+                            : '${listas.length} lojas no seu percurso'),
+                );
+              }
+              final lista = listas[index - 1];
+              return PainelVidro(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context).colorScheme.secondary
+                        .withValues(alpha: .13),
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    child: const Icon(Icons.store_outlined),
+                  ),
+                  title: Text(lista.nome),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          PercursoPage(store: store, listaId: lista.id),
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       },
     ),
@@ -148,6 +180,7 @@ class PercursoPage extends StatelessWidget {
       final corredores = store.corredores(listaId);
       return Scaffold(
         appBar: AppBar(
+          flexibleSpace: const CabecalhoVidro(),
           title: Text(lista.nome),
           actions: [
             PopupMenuButton<String>(
@@ -183,56 +216,63 @@ class PercursoPage extends StatelessWidget {
             ),
           ],
         ),
-        body: corredores.isEmpty
-            ? const Center(child: Text('Nenhum corredor nesta lista.'))
-            : ReorderableListView.builder(
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: corredores.length,
-                onReorderItem: (de, para) => _mover(context, de, para),
-                itemBuilder: (context, index) {
-                  final corredor = corredores[index];
-                  return ListTile(
-                    key: ValueKey(corredor.id),
-                    title: Text(corredor.nome),
-                    leading: Semantics(
-                      label: 'Posição ${index + 1} de ${corredores.length}',
-                      excludeSemantics: true,
-                      child: Text('${index + 1}'),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Subir ${corredor.nome}',
-                          onPressed: index == 0
-                              ? null
-                              : () => _mover(context, index, index - 1),
-                          icon: const Icon(Icons.arrow_upward),
+        body: FundoVidro(
+          child: SizedBox.expand(
+            child: corredores.isEmpty
+                ? const Center(child: Text('Nenhum corredor nesta lista.'))
+                : ReorderableListView.builder(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    itemCount: corredores.length,
+                    onReorderItem: (de, para) => _mover(context, de, para),
+                    itemBuilder: (context, index) {
+                      final corredor = corredores[index];
+                      return PainelVidro(
+                        key: ValueKey(corredor.id),
+                        child: ListTile(
+                          title: Text(corredor.nome),
+                          leading: Semantics(
+                            label:
+                                'Posição ${index + 1} de ${corredores.length}',
+                            excludeSemantics: true,
+                            child: Text('${index + 1}'),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Subir ${corredor.nome}',
+                                onPressed: index == 0
+                                    ? null
+                                    : () => _mover(context, index, index - 1),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                              IconButton(
+                                tooltip: 'Descer ${corredor.nome}',
+                                onPressed: index + 1 == corredores.length
+                                    ? null
+                                    : () => _mover(context, index, index + 1),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                            ],
+                          ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => ProdutosPage(
+                                store: store,
+                                lista: lista,
+                                corredor: corredor,
+                                posicao: index + 1,
+                                totalCorredores: corredores.length,
+                              ),
+                            ),
+                          ),
                         ),
-                        IconButton(
-                          tooltip: 'Descer ${corredor.nome}',
-                          onPressed: index + 1 == corredores.length
-                              ? null
-                              : () => _mover(context, index, index + 1),
-                          icon: const Icon(Icons.arrow_downward),
-                        ),
-                      ],
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => ProdutosPage(
-                          store: store,
-                          lista: lista,
-                          corredor: corredor,
-                          posicao: index + 1,
-                          totalCorredores: corredores.length,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+          ),
+        ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => showDialog<void>(
             context: context,

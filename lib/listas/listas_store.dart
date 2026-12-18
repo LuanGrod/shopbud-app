@@ -7,6 +7,8 @@ import 'modelo_arquivo.dart';
 part 'catalogo.dart';
 part 'intercambio_store.dart';
 
+enum TemaApp { sistema, claro, escuro }
+
 typedef Lista = ({int id, String nome});
 typedef Corredor = ({int id, String nome});
 
@@ -21,7 +23,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 3 || db.userVersion < 0) {
+        if (db.userVersion > 4 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -51,6 +53,11 @@ class ListasStore extends ChangeNotifier {
           }
           db.userVersion = 3;
         }
+        if (db.userVersion == 3) {
+          db.execute('''CREATE TABLE preferencias(id INTEGER PRIMARY KEY CHECK(id=1), tema TEXT NOT NULL DEFAULT 'sistema', tutorial_visto INTEGER NOT NULL DEFAULT 0);
+            INSERT INTO preferencias(id) VALUES(1);''');
+          db.userVersion = 4;
+        }
       });
       return store;
     } catch (_) {
@@ -58,6 +65,22 @@ class ListasStore extends ChangeNotifier {
       rethrow;
     }
   }
+
+  TemaApp get tema => TemaApp.values.byName(
+    _db.select('SELECT tema FROM preferencias WHERE id=1').single['tema']
+        as String,
+  );
+  bool get tutorialVisto =>
+      _db
+          .select('SELECT tutorial_visto FROM preferencias WHERE id=1')
+          .single['tutorial_visto'] ==
+      1;
+  void alterarTema(TemaApp tema) => _alterar(
+    () => _db.execute('UPDATE preferencias SET tema=? WHERE id=1', [tema.name]),
+  );
+  void concluirTutorial() => _alterar(
+    () => _db.execute('UPDATE preferencias SET tutorial_visto=1 WHERE id=1'),
+  );
 
   void _transacao(void Function() executar) {
     _db.execute('BEGIN IMMEDIATE');

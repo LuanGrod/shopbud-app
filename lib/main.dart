@@ -4,6 +4,10 @@ import 'package:path_provider/path_provider.dart';
 
 import 'listas/listas_store.dart';
 import 'listas/telas.dart';
+import 'aparencia/tema.dart';
+import 'aparencia/guia.dart';
+
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 void main() => runApp(const MainApp());
 
@@ -30,29 +34,62 @@ class _MainAppState extends State<MainApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Shopbud',
-    debugShowCheckedModeBanner: false,
-    locale: const Locale('pt', 'BR'),
-    supportedLocales: const [Locale('pt', 'BR')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: ThemeData(colorSchemeSeed: const Color(0xff38634e)),
-    home: FutureBuilder<ListasStore>(
-      future: abertura,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) return ListasPage(store: snapshot.requireData);
-        if (snapshot.hasError) {
-          return Scaffold(
+  Widget build(BuildContext context) => FutureBuilder<ListasStore>(
+    future: abertura,
+    builder: (context, snapshot) {
+      final store = snapshot.data;
+      if (store == null) {
+        return MaterialApp(
+          theme: temaShopbud(Brightness.light),
+          home: Scaffold(
             body: Center(
-              child: TextButton(
-                onPressed: () => setState(() => abertura = widget.abrir()),
-                child: const Text('Falha ao abrir as listas. Tentar novamente'),
-              ),
+              child: snapshot.hasError
+                  ? TextButton(
+                      onPressed: () =>
+                          setState(() => abertura = widget.abrir()),
+                      child: const Text(
+                        'Falha ao abrir as listas. Tentar novamente',
+                      ),
+                    )
+                  : const CircularProgressIndicator(),
             ),
-          );
-        }
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      },
-    ),
+          ),
+        );
+      }
+      return ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => MaterialApp(
+          title: 'Shopbud',
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: temaShopbud(Brightness.light),
+          darkTheme: temaShopbud(Brightness.dark),
+          themeMode: switch (store.tema) {
+            TemaApp.sistema => ThemeMode.system,
+            TemaApp.claro => ThemeMode.light,
+            TemaApp.escuro => ThemeMode.dark,
+          },
+          home: store.tutorialVisto
+              ? ListasPage(store: store)
+              : Builder(
+                  builder: (context) => Guia(
+                    concluir: () {
+                      try {
+                        store.concluirTutorial();
+                      } on SqliteException {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Falha ao salvar. Tente novamente.'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ),
+        ),
+      );
+    },
   );
 }
