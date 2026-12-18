@@ -72,7 +72,13 @@ class PercursoPage extends StatelessWidget {
       ),
     );
     final id = copia;
-    if (id != null && context.mounted) {
+    if (!context.mounted) return;
+    if (id == null && store.listaPorId(listaId) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A lista de origem foi excluída.')),
+      );
+      Navigator.pop(context);
+    } else if (id != null) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute<void>(

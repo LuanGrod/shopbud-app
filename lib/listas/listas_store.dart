@@ -88,19 +88,21 @@ class ListasStore extends ChangeNotifier {
       (id: row['id'] as int, nome: row['nome'] as String),
   ];
 
-  void criarLista(String nome) {
+  int _inserirLista(String nome) {
     _db.execute('INSERT INTO listas(nome) VALUES (?)', [nome.trim()]);
+    return _db.lastInsertRowId;
+  }
+
+  void criarLista(String nome) {
+    _inserirLista(nome);
     notifyListeners();
   }
 
-  int duplicarLista(int origem, String nome) {
-    late final int copia;
+  int? duplicarLista(int origem, String nome) {
+    int? copia;
     _alterar(() {
-      if (listaPorId(origem) == null) {
-        throw StateError('A lista de origem foi excluída.');
-      }
-      _db.execute('INSERT INTO listas(nome) VALUES (?)', [nome.trim()]);
-      copia = _db.lastInsertRowId;
+      if (listaPorId(origem) == null) return;
+      copia = _inserirLista(nome);
       _db.execute(
         '''
         INSERT INTO corredores(lista_id, nome, posicao)
