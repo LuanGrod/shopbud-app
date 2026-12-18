@@ -1,3 +1,5 @@
+import '../ditado/ditar_nome.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
@@ -176,7 +178,14 @@ class _AdicionarProdutoState extends State<_AdicionarProduto> {
       .produtosDoCorredor(widget.corredor)
       .map((p) => p.id)
       .toSet();
-  String nome = '';
+  final texto = TextEditingController();
+  String get nome => texto.text;
+  @override
+  void dispose() {
+    texto.dispose();
+    super.dispose();
+  }
+
   String? erro;
   void salvar([Produto? existente]) {
     try {
@@ -204,13 +213,22 @@ class _AdicionarProdutoState extends State<_AdicionarProduto> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
+            controller: texto,
             autofocus: true,
             decoration: InputDecoration(
               labelText: 'Nome do produto',
+              suffixIcon: BotaoDitarNome(
+                aplicar: (valor) {
+                  texto.value = TextEditingValue(
+                    text: valor,
+                    selection: TextSelection.collapsed(offset: valor.length),
+                  );
+                  setState(() => erro = null);
+                },
+              ),
               errorText: erro,
             ),
             onChanged: (valor) => setState(() {
-              nome = valor;
               erro = null;
             }),
           ),

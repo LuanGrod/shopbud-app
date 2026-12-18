@@ -289,6 +289,7 @@ class PercursoPage extends StatelessWidget {
             builder: (_) => NomeDialog(
               titulo: 'Adicionar corredor',
               campo: 'Nome do corredor',
+              permiteDitado: true,
               salvar: (nome) => store.adicionarCorredor(listaId, nome),
             ),
           ),

@@ -1,0 +1,6 @@
+Motor: Vosk Android 0.3.75, Alpha Cephei Inc., Apache License 2.0.
+Modelo: vosk-model-small-pt-0.3, Alpha Cephei, Apache License 2.0 segundo o catálogo publicado pelo distribuidor em https://alphacephei.com/vosk/models.
+Origem: https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
+SHA-256 do ZIP: 6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7
+Os arquivos originais foram preservados. O arquivo uuid identifica a cópia no armazenamento do aplicativo.
+JNA 5.18.1: https://github.com/java-native-access/jna (Apache License 2.0 ou LGPL 2.1+; distribuição sob Apache License 2.0).
