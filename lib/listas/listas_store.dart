@@ -8,6 +8,7 @@ import 'modelo_arquivo.dart';
 part 'catalogo.dart';
 part '../caixa/caixa_store.dart';
 part '../consultas/historico_store.dart';
+part '../consultas/produtos_store.dart';
 part '../caixa/reaproveitamento.dart';
 part '../compra/compra_store.dart';
 part '../compra/variacoes_store.dart';
@@ -28,6 +29,12 @@ class ListasStore extends ChangeNotifier {
     final db = sqlite3.open(caminho);
     final store = ListasStore._(db);
     try {
+      db.createFunction(
+        functionName: 'normalizar',
+        argumentCount: const AllowedArgumentCount(1),
+        deterministic: true,
+        function: (args) => normalizarNomeProduto(args.single as String),
+      );
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
         if (db.userVersion > 12 || db.userVersion < 0) {

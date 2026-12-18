@@ -134,7 +134,7 @@ class _Registro extends StatelessWidget {
                     const ListTile(
                       title: Text('Nenhum produto comprado neste corredor.'),
                     ),
-                  for (final item in corredor.itens) _LinhaHistorica(item),
+                  for (final item in corredor.itens) LinhaHistorica(item),
                 ],
               ),
             ),
@@ -155,8 +155,8 @@ class _Valor extends StatelessWidget {
   );
 }
 
-class _LinhaHistorica extends StatelessWidget {
-  const _LinhaHistorica(this.item);
+class LinhaHistorica extends StatelessWidget {
+  const LinhaHistorica(this.item, {super.key});
   final ItemDeCaixa item;
   @override
   Widget build(BuildContext context) {
