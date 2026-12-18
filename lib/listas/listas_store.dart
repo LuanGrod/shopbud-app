@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'nome_produto.dart';
+import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
+part 'intercambio_store.dart';
 
 typedef Lista = ({int id, String nome});
 typedef Corredor = ({int id, String nome});

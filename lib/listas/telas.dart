@@ -4,6 +4,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'listas_store.dart';
 import 'nome_dialog.dart';
 import 'produtos_page.dart';
+import 'transferir_modelo.dart';
 
 class ListasPage extends StatelessWidget {
   const ListasPage({super.key, required this.store});
@@ -11,7 +12,16 @@ class ListasPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Minhas listas')),
+    appBar: AppBar(
+      title: const Text('Minhas listas'),
+      actions: [
+        IconButton(
+          tooltip: 'Importar modelo',
+          icon: const Icon(Icons.file_open_outlined),
+          onPressed: () => importarArquivo(context, store),
+        ),
+      ],
+    ),
     body: ListenableBuilder(
       listenable: store,
       builder: (_, _) {
@@ -145,10 +155,16 @@ class PercursoPage extends StatelessWidget {
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'renomear', child: Text('Renomear lista')),
                 PopupMenuItem(value: 'duplicar', child: Text('Duplicar lista')),
+                PopupMenuItem(
+                  value: 'exportar',
+                  child: Text('Exportar modelo'),
+                ),
                 PopupMenuItem(value: 'excluir', child: Text('Excluir lista')),
               ],
               onSelected: (acao) {
-                if (acao == 'excluir') {
+                if (acao == 'exportar') {
+                  exportarArquivo(context, store, listaId);
+                } else if (acao == 'excluir') {
                   _excluir(context, lista.nome);
                 } else if (acao == 'duplicar') {
                   _duplicar(context);
