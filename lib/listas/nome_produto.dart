@@ -7,7 +7,11 @@ String normalizarNomeProduto(String nome) {
       .replaceAll(RegExp(r'[\s\p{Pd}]+', unicode: true), ' ')
       .trim();
   return palavras.replaceAllMapped(
-    RegExp(r'(\d) (?=(?:kg|mg|g|ml|l|un|unid|cm|mm|m)\b)'),
+    RegExp(
+      r'(\d) (?=(?:kg|mg|g|ml|l|cm|mm|m|un|unid|unidades?|'
+      r'pacotes?|pct|caixas?|cx|duzias?|dz|gramas?|quilos?|'
+      r'quilogramas?|mililitros?|litros?)\b)',
+    ),
     (m) => m[1]!,
   );
 }

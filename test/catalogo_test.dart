@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopbud/listas/listas_store.dart';
 import 'package:shopbud/main.dart';
-import 'package:sqlite3/sqlite3.dart' show sqlite3;
+import 'package:sqlite3/sqlite3.dart' show sqlite3, SqliteException;
 
 void main() {
   test('Migra um percurso v1 com corredores vazios e mantém os produtos ao reabrir', () {
@@ -68,6 +68,94 @@ void main() {
     },
   );
 
+  test('Sugere grafias com e sem espaço para unidades do catálogo', () {
+    final store = ListasStore.abrir(':memory:')..criarLista('Filial');
+    addTearDown(store.dispose);
+    store.adicionarCorredor(store.listas().single.id, 'Entrada');
+    final corredor = store.corredores(store.listas().single.id).single.id;
+    for (final unidade in [
+      'un',
+      'pacote',
+      'pacotes',
+      'caixas',
+      'dúzia',
+      'dúzias',
+      'g',
+      'kg',
+      'ml',
+      'L',
+    ]) {
+      final nome = 'Produto 2 $unidade';
+      store.criarProdutoNoCorredor(corredor, nome);
+      expect(store.correspondencias('Produto 2$unidade').single.nome, nome);
+    }
+  });
+
+  test('Recalcula chaves antigas na migração v2 preservando identidades e vínculos', () {
+    final pasta = Directory.systemTemp.createTempSync('shopbud-v2-');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final arquivo = '${pasta.path}/listas.sqlite';
+    final inicial = ListasStore.abrir(arquivo)..criarLista('Loja');
+    final lista = inicial.listas().single.id;
+    inicial.adicionarCorredor(lista, 'Entrada');
+    final corredor = inicial.corredores(lista).single.id;
+    inicial.criarProdutoNoCorredor(corredor, 'Ovos 1 dúzia');
+    final produto = inicial.produtosDoCorredor(corredor).single;
+    inicial.dispose();
+    final v2 = sqlite3.open(arquivo);
+    v2.execute("UPDATE produtos SET chave = 'ovos 1 duzia'");
+    v2.userVersion = 2;
+    v2.close();
+    final migrado = ListasStore.abrir(arquivo);
+    addTearDown(migrado.dispose);
+    expect(migrado.correspondencias('Ovos 1dúzia').single, produto);
+    expect(migrado.produtosDoCorredor(corredor).single, produto);
+  });
+
+  test('Falha ao vincular produto novo desfaz o cadastro inteiro', () {
+    final store = ListasStore.abrir(':memory:');
+    addTearDown(store.dispose);
+    expect(
+      () => store.criarProdutoNoCorredor(123, 'Arroz'),
+      throwsA(isA<SqliteException>()),
+    );
+    expect(store.correspondencias('Arroz'), isEmpty);
+  });
+
+  testWidgets('Distingue homônimos ao mover ou remover um vínculo', (
+    tester,
+  ) async {
+    final store = ListasStore.abrir(':memory:')..criarLista('Loja');
+    final lista = store.listas().single;
+    store.adicionarCorredor(lista.id, 'Entrada');
+    store.adicionarCorredor(lista.id, 'Limpeza');
+    final origem = store.corredores(lista.id).first.id;
+    final destino = store.corredores(lista.id).last.id;
+    store.criarProdutoNoCorredor(origem, 'Sabão');
+    store.criarProdutoNoCorredor(origem, 'Sabão');
+    final produtos = store.produtosDoCorredor(origem);
+    Future<void> tocar(Finder alvo) async {
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(MainApp(abrir: () async => store));
+    await tester.pumpAndSettle();
+    await tocar(find.text('Loja'));
+    await tocar(find.text('Entrada'));
+    final cadastro = 'Cadastro ${produtos.last.id}';
+    expect(find.text(cadastro), findsOneWidget);
+    await tocar(find.byTooltip('Opções de Sabão, $cadastro'));
+    await tocar(find.text('Mover para outro corredor'));
+    expect(find.text('Mover Sabão, $cadastro'), findsOneWidget);
+    await tocar(find.text('Limpeza'));
+    expect(store.produtosDoCorredor(destino).single, produtos.last);
+    expect(find.text('Cadastro ${produtos.first.id}'), findsNothing);
+    await tocar(find.byTooltip('Opções de Sabão'));
+    await tocar(find.text('Remover deste corredor'));
+    expect(store.produtosDoCorredor(origem), isEmpty);
+    expect(store.produtosDoCorredor(destino).single, produtos.last);
+  });
   testWidgets(
     'Só vincula correspondências escolhidas e aceita nomes semelhantes distintos',
     (tester) async {

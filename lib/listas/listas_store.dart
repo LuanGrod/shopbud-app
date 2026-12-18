@@ -19,7 +19,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 2 || db.userVersion < 0) {
+        if (db.userVersion > 3 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -39,7 +39,15 @@ class ListasStore extends ChangeNotifier {
         }
         if (db.userVersion == 1) {
           db.execute(_esquemaCatalogo);
-          db.userVersion = 2;
+          db.userVersion = 3;
+        } else if (db.userVersion == 2) {
+          for (final row in db.select('SELECT id, nome FROM produtos')) {
+            db.execute('UPDATE produtos SET chave = ? WHERE id = ?', [
+              normalizarNomeProduto(row['nome'] as String),
+              row['id'],
+            ]);
+          }
+          db.userVersion = 3;
         }
       });
       return store;
