@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../aparencia/tema.dart';
+import '../compra/precos.dart';
 import '../listas/listas_store.dart';
 import '../listas/nome_dialog.dart';
 import 'historico_page.dart';
@@ -139,7 +140,7 @@ class DetalheProdutoPage extends StatelessWidget {
                   child: ListTile(
                     title: Text(
                       [
-                        if (a.marca.isNotEmpty) a.marca,
+                        if (a.marca.isNotEmpty) entrada.value.ultimo.marca,
                         if (a.embalagem.isNotEmpty) a.embalagem,
                         a.unidade,
                       ].join(' · '),
@@ -149,12 +150,12 @@ class DetalheProdutoPage extends StatelessWidget {
                         rotuloHistorico(
                           'Menor preço',
                           entrada.value.menor,
-                          a.unidade,
+                          unidadeReferencia(a.unidade),
                         ),
                         rotuloHistorico(
                           'Último preço',
                           entrada.value.ultimo,
-                          a.unidade,
+                          unidadeReferencia(a.unidade),
                         ),
                       ].join('\n'),
                     ),
@@ -167,7 +168,14 @@ class DetalheProdutoPage extends StatelessWidget {
                   children: [
                     ListTile(
                       title: Text(c.loja),
-                      subtitle: Text(dataHistorica(c.data)),
+                      subtitle: Text(
+                        [
+                          dataHistorica(c.data),
+                          'Valor pago na compra · ${moeda(c.pago)}',
+                          if (c.itens.any((i) => i.subtotal == null))
+                            'Subtotal parcial do produto · ${moeda(c.itens.fold(BigInt.zero, (s, i) => s + (i.subtotal ?? BigInt.zero)))}',
+                        ].join('\n'),
+                      ),
                     ),
                     for (final item in c.itens) LinhaHistorica(item),
                   ],

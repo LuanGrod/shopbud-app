@@ -315,26 +315,48 @@ class _DetalhesState extends State<_Detalhes> {
 
   int? produtoConsultado;
   Map<Apresentacao, Referencias> referencias = {};
+  bool falhouReferencia = false;
   String get referenciaDoCampo {
     final id = widget.linha?.produtoId ?? widget.produto?.id ?? escolhido?.id;
     if (id != produtoConsultado) {
-      referencias = id == null
-          ? {}
-          : referenciasPorApresentacao(widget.store.comprasDoProduto(id));
+      try {
+        referencias = id == null
+            ? {}
+            : referenciasPorApresentacao(widget.store.comprasDoProduto(id));
+        falhouReferencia = false;
+      } on SqliteException {
+        referencias = {};
+        falhouReferencia = true;
+      }
       produtoConsultado = id;
     }
     final chave = apresentacao(marca, embalagem, unidade);
     final registro = referencias[chave]?.menor;
-    if (registro == null) return 'Ainda sem histórico de preço';
+    final quantidade = lerDecimalEscalado(qtd, 3) ?? 0;
+    final centavos = lerDecimalEscalado(preco, 2);
+    final base = unidadeReferencia(unidade);
     final atual = precoReferenciaExato(
-      quantidadeMilesimos: lerDecimalEscalado(qtd, 3) ?? 0,
-      precoCentavos: lerDecimalEscalado(preco, 2),
+      quantidadeMilesimos: quantidade,
+      precoCentavos: centavos,
+      unidade: unidade,
+      modo: modo,
+    );
+    final subtotal = subtotalLinha(
+      quantidadeMilesimos: quantidade,
+      precoCentavos: centavos,
       unidade: unidade,
       modo: modo,
     );
     return [
-      rotuloHistorico('Menor preço', registro, chave.unidade),
-      if (atual != null) compararComMenor(atual, registro.preco, chave.unidade),
+      if (registro != null)
+        rotuloHistorico('Menor preço', registro, base)
+      else if (falhouReferencia)
+        'Referência de preço indisponível'
+      else
+        'Ainda sem histórico de preço',
+      if (registro != null && atual != null)
+        compararComMenor(atual, registro.preco, base),
+      if (quantidade > 0 && subtotal != null) 'Subtotal · ${moeda(subtotal)}',
     ].join('\n');
   }
 

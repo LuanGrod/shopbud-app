@@ -73,35 +73,53 @@ void main() {
     confirmar(preparar(0, marca: '', embalagem: '500 g').compra);
     confirmar(
       preparar(
-        1501,
-        marca: '',
+        2001,
+        marca: 'Peso',
         embalagem: '',
         unidade: 'g',
-        qtd: 3000000,
+        qtd: 4000000,
         modo: ModoPreco.total,
       ).compra,
     );
     confirmar(
       preparar(
-        1001,
-        marca: '',
+        1501,
+        marca: 'Peso',
         embalagem: '',
         unidade: 'kg',
-        qtd: 2000,
+        qtd: 3000,
         modo: ModoPreco.total,
       ).compra,
     );
+    final db = sqlite3.open(caminho);
+    for (final (filial, dia) in [
+      ('Mercado', 3),
+      ('Filial B', 8),
+      ('Filial C', 11),
+    ]) {
+      db.execute('UPDATE compras SET confirmado_em=? WHERE loja=?', [
+        DateTime(2026, 9, dia).millisecondsSinceEpoch,
+        filial,
+      ]);
+    }
+    db.close();
     final refs = referenciasPorApresentacao(store.comprasDoProduto(produto));
     expect(refs, hasLength(3));
+    expect(
+      apresentacao('', 'a granel', 'g'),
+      isNot(apresentacao('', 'a granel', 'kg')),
+    );
     final r = refs[apresentacao('MARCA', '1 kg', 'pacote')]!;
     expect(r.menor.loja, 'Filial B');
     expect(r.ultimo.loja, 'Filial C');
+    expect(r.menor.data, DateTime(2026, 9, 8));
+    expect(r.ultimo.data, DateTime(2026, 9, 11));
     expect(r.menor.preco.centavos, BigInt.from(649));
     expect(
       refs[apresentacao('', '500 g', 'pacote')]!.menor.preco.centavos,
       BigInt.zero,
     );
-    final peso = refs[apresentacao('', '', 'kg')]!;
+    final peso = refs[apresentacao('Peso', '', 'kg')]!;
     expect(peso.menor.preco.compareTo(peso.ultimo.preco), lessThan(0));
     expect(refs[apresentacao('', '500 g', 'Pacote')], isNull);
   });
@@ -130,9 +148,30 @@ void main() {
         find.textContaining('Menor preço · R\$ 6,49/pacote · Mercado'),
         findsOneWidget,
       );
+      final embalagem = find.widgetWithText(TextFormField, 'Embalagem');
+      await tester.enterText(embalagem, '500 g');
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Ainda sem histórico de preço'),
+        findsOneWidget,
+      );
+      await tester.enterText(embalagem, '1 kg');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 480);
+      addTearDown(tester.view.resetViewInsets);
       await tester.enterText(campo, '7,29');
       await tester.pumpAndSettle();
       expect(find.textContaining('R\$ 0,80 acima'), findsOneWidget);
+      final rodape = find.textContaining('Subtotal · R\$ 14,58');
+      expect(rodape, findsOneWidget);
+      expect(
+        tester.getBottomLeft(rodape).dy,
+        lessThanOrEqualTo(
+          (tester.view.physicalSize.height - 480) /
+              tester.view.devicePixelRatio,
+        ),
+      );
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
       await tester.enterText(campo, '5,00');
       await tester.pumpAndSettle();
       expect(find.textContaining('abaixo do menor preço'), findsOneWidget);
@@ -154,9 +193,47 @@ void main() {
       expect(find.textContaining('Último preço · R\$ 5,00'), findsOneWidget);
     },
   );
-  test(
+  testWidgets('Permite informar preço manual se a consulta histórica falhar', (
+    tester,
+  ) async {
+    final atual = preparar(null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: VariacaoTile(
+            store: store,
+            compra: atual.compra,
+            corredor: atual.etapa,
+            linha: atual.linha,
+          ),
+        ),
+      ),
+    );
+    final bloqueio = sqlite3.open(caminho);
+    try {
+      bloqueio.execute('BEGIN EXCLUSIVE');
+      await tester.tap(find.textContaining('Não informado'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Referência de preço indisponível'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Preço unitário (R\$)'),
+        '6,49',
+      );
+    } finally {
+      bloqueio.close();
+    }
+    final salvar = find.text('Salvar');
+    await tester.ensureVisible(salvar);
+    await tester.tap(salvar);
+    await tester.pumpAndSettle();
+    expect(store.linhasDoCorredor(atual.etapa).single.precoCentavos, 649);
+  });
+  testWidgets(
     'Preserva pago e subtotal parcial de histórico compatível sem preço',
-    () {
+    (tester) async {
       final c = preparar(649);
       confirmar(c.compra);
       final db = sqlite3.open(caminho);
@@ -171,6 +248,20 @@ void main() {
         referenciasPorApresentacao(store.comprasDoProduto(produto)),
         isEmpty,
       );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DetalheProdutoPage(store: store, produto: produto),
+        ),
+      );
+      expect(
+        find.textContaining('Valor pago na compra · R\$ 12,98'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Subtotal parcial do produto'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Não informado'), findsOneWidget);
       final nova = preparar(null);
       expect(store.revisarCaixa(nova.compra)!.completa, isFalse);
     },

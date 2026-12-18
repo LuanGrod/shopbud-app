@@ -8,11 +8,16 @@ Apresentacao apresentacao(String marca, String embalagem, String unidade) {
   return (
     marca: limpar(marca).toLowerCase(),
     embalagem: limpar(embalagem),
-    unidade: unidadeReferencia(unidade),
+    unidade: marca.trim().isEmpty ? unidade : unidadeReferencia(unidade),
   );
 }
 
-typedef PrecoHistorico = ({PrecoExato preco, DateTime data, String loja});
+typedef PrecoHistorico = ({
+  PrecoExato preco,
+  DateTime data,
+  String loja,
+  String marca,
+});
 typedef Referencias = ({PrecoHistorico menor, PrecoHistorico ultimo});
 
 /// Recebe compras da mais recente à mais antiga. Um empate conserva a recente.
@@ -31,7 +36,12 @@ Map<Apresentacao, Referencias> referenciasPorApresentacao(
       );
       if (preco == null) continue;
       final chave = apresentacao(l.marca, l.embalagem, l.unidade);
-      final atual = (preco: preco, data: compra.data, loja: compra.loja);
+      final atual = (
+        preco: preco,
+        data: compra.data,
+        loja: compra.loja,
+        marca: l.marca,
+      );
       final anterior = resultado[chave];
       resultado[chave] = (
         menor: anterior == null || preco.compareTo(anterior.menor.preco) < 0

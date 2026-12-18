@@ -5,6 +5,7 @@ typedef CompraDoProduto = ({
   int compra,
   DateTime data,
   String loja,
+  BigInt pago,
   List<ItemDeCaixa> itens,
 });
 
@@ -58,7 +59,7 @@ extension ConsultaProdutos on ListasStore {
     final compras = <int, CompraDoProduto>{};
     for (final r in _db.select(
       '''
-      SELECT l.*,c.id AS compra,c.loja,c.confirmado_em,e.posicao AS ordem,e.nome AS corredor
+      SELECT l.*,c.id AS compra,c.loja,c.pago_centavos,c.confirmado_em,e.posicao AS ordem,e.nome AS corredor
       FROM linhas_compra l JOIN percurso_compra e ON e.id=l.corredor_id JOIN compras c ON c.id=e.compra_id
       WHERE c.estado='finalizada' AND l.produto_id=? AND l.quantidade_milesimos>0
       ORDER BY c.confirmado_em DESC,c.id DESC,e.posicao,l.posicao
@@ -72,6 +73,7 @@ extension ConsultaProdutos on ListasStore {
           compra: compra,
           data: DateTime.fromMillisecondsSinceEpoch(r['confirmado_em'] as int),
           loja: r['loja'] as String,
+          pago: BigInt.parse(r['pago_centavos'] as String),
           itens: <ItemDeCaixa>[],
         ),
       );
