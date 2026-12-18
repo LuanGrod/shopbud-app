@@ -232,13 +232,6 @@ class _DetalhesState extends State<_Detalhes> {
 
   void salvar() {
     if (!form.currentState!.validate()) return;
-    if (novo &&
-        escolhido == null &&
-        !distinto &&
-        widget.store.correspondencias(nome).isNotEmpty) {
-      setState(() => erro = 'Escolha um cadastro ou crie um produto distinto.');
-      return;
-    }
     final falha = _gravar(
       () => widget.store.salvarVariacao(
         widget.compra,
@@ -254,6 +247,7 @@ class _DetalhesState extends State<_Detalhes> {
         nome: escolhido?.nome ?? nome,
         produto: widget.produto?.id ?? escolhido?.id,
         linha: widget.linha?.id,
+        criarDistinto: distinto,
       ),
     );
     if (falha != null) {
@@ -265,9 +259,12 @@ class _DetalhesState extends State<_Detalhes> {
 
   @override
   Widget build(BuildContext context) {
-    final sugestoes = novo && nome.trim().isNotEmpty
-        ? widget.store.correspondencias(nome)
-        : <Produto>[];
+    List<Produto> sugestoes = [];
+    final falhaNaConsulta = _gravar(() {
+      if (novo && nome.trim().isNotEmpty) {
+        sugestoes = widget.store.correspondencias(nome);
+      }
+    });
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -298,6 +295,13 @@ class _DetalhesState extends State<_Detalhes> {
                       distinto = false;
                       erro = null;
                     }),
+                  ),
+                if (falhaNaConsulta != null)
+                  TextButton(
+                    onPressed: () => setState(() {}),
+                    child: const Text(
+                      'Falha ao consultar o catálogo. Tentar novamente',
+                    ),
                   ),
                 if (sugestoes.isNotEmpty) ...[
                   for (final p in sugestoes)
@@ -389,7 +393,10 @@ class _DetalhesState extends State<_Detalhes> {
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
-                FilledButton(onPressed: salvar, child: const Text('Salvar')),
+                FilledButton(
+                  onPressed: falhaNaConsulta == null ? salvar : null,
+                  child: const Text('Salvar'),
+                ),
                 if (widget.linha != null) ...[
                   TextButton(
                     onPressed: () => Navigator.pop(context, true),

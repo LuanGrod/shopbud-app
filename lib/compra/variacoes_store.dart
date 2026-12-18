@@ -87,6 +87,7 @@ extension VariacoesLocais on ListasStore {
     required String nome,
     int? produto,
     int? linha,
+    bool criarDistinto = false,
   }) => _alterar(() {
     _exigirCorredorAtivo(compra, corredor);
     if (nome.trim().isEmpty ||
@@ -96,6 +97,19 @@ extension VariacoesLocais on ListasStore {
       throw const CondicaoDaCompra('Confira os dados da variação.');
     }
     if (linha == null) {
+      if (produto == null &&
+          !criarDistinto &&
+          correspondencias(nome).isNotEmpty) {
+        throw const CondicaoDaCompra(
+          'Escolha um cadastro ou crie um produto distinto.',
+        );
+      }
+      if (produto != null &&
+          _db.select('SELECT id FROM produtos WHERE id=?', [produto]).isEmpty) {
+        throw const CondicaoDaCompra(
+          'O produto selecionado não está no catálogo.',
+        );
+      }
       final idProduto = produto ?? _criarProduto(nome);
       _db.execute(
         'INSERT INTO linhas_compra(corredor_id,produto_id,nome,posicao) VALUES(?,?,?,?)',
