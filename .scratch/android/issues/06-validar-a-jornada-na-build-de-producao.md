@@ -20,6 +20,8 @@ Como pessoa que faz compras, quero confiar que consigo fazer a compra inteira no
 
 Executar com o dono do S24 uma única rodada física. Incluir a criação, renomeação, reabertura e exclusão da lista de ensaio de [T-L01-01](../../../docs/testes.md#t-l01-01). Mudanças de rede, permissões e configurações do telefone ficam a cargo dele.
 
+- Na primeira abertura a frio, observar a splash nativa e o guia. No Shopbud, alternar os temas, rever o guia e conferir leitura dos produtos sobre o vidro. O dono verifica o brilho do sistema, texto ampliado e bloqueio normal do aparelho. [T-A01-01](../../../docs/testes.md#t-a01-01)
+
 - Com o dono operando o seletor de arquivos do Android, exportar um modelo local e reimportá-lo sem rede. Conferir nome, corredores vazios e posições, escolher uma correspondência e cancelar uma segunda prévia. [T-L04-01](../../../docs/testes.md#t-l04-01) · [T-L04-03](../../../docs/testes.md#t-l04-03)
 
 - Instalar em modo avião a partir do pacote disponível, criar modelo, usar voz/OCR, comprar, retomar, finalizar e consultar. Repetir com permissões recusadas. Atualizar sobre base anterior de teste com compra ativa e histórico. Conferir o mesmo corredor, modelos e valores após reinício. [T-A06-01](../../../docs/testes.md#t-a06-01)
