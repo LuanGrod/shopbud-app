@@ -24,7 +24,7 @@ Iniciar pela lista, percorrer um corredor por tela, abrir detalhes em painel inf
 
 ### História 1 · Iniciar e recuperar o percurso
 
-- Só iniciar a partir de uma lista. Copiar nome, corredores e produtos com quantidade zero e preço ausente. Garantir exclusividade mesmo com dois pedidos.
+- Só iniciar a partir de uma lista com pelo menos um corredor, mesmo vazio. Copiar nome, corredores e produtos com quantidade zero e preço ausente. Garantir exclusividade mesmo com dois pedidos.
 
 - Um corredor por tela com anterior, seletor central e próximo. Passar por vazios e pendências. Salvar cada alteração e o corredor. Home permite continuar ou descartar com confirmação.
 

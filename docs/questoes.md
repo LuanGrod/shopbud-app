@@ -52,6 +52,6 @@ Tickets afetados — L02, P01.
 
 ## Q9 · O que fazer com lista sem corredores ou revisão inteiramente pendente?
 
-Propor orientar a criar um corredor antes de iniciar e exigir uma linha positiva para encerrar. Corredor vazio continua válido. Aguardar decisão para os casos de borda.
+**Confirmado pelo dono do produto.** Exigir pelo menos um corredor antes de iniciar. O corredor pode estar vazio. Para finalizar, exigir ao menos uma variação positiva. O descarte continua disponível para visitas sem itens.
 
 Tickets afetados — C01, H01.

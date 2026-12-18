@@ -1,10 +1,10 @@
 # C01 · Iniciar e recuperar o percurso
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [L02](../../listas/issues/02-vincular-produtos-do-catalogo.md)
 
-Decisão humana antes de concluir — Q9. Prosseguir nos critérios independentes.
+A regra Q9 foi confirmada. Orientar a criar um corredor se a lista estiver sem corredores. Um corredor vazio permite iniciar.
 
 ## Objetivo e contexto
 
