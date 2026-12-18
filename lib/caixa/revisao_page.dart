@@ -17,14 +17,30 @@ class RevisaoPage extends StatefulWidget {
 }
 
 class _RevisaoPageState extends State<RevisaoPage> {
-  String digitado = '';
+  final campoPago = TextEditingController();
+  RevisaoCaixa? atual;
+  @override
+  void initState() {
+    super.initState();
+    atual = widget.store.revisarCaixa(widget.compra);
+    widget.store.addListener(_reler);
+  }
+
+  void _reler() =>
+      setState(() => atual = widget.store.revisarCaixa(widget.compra));
+  @override
+  void dispose() {
+    widget.store.removeListener(_reler);
+    campoPago.dispose();
+    super.dispose();
+  }
+
   String? erro;
   bool confirmando = false;
 
   BigInt? _valorPago(BigInt soma) {
-    if (digitado.trim().isEmpty) return soma;
-    final valor = lerDecimalEscalado(digitado, 2);
-    return valor == null ? null : BigInt.from(valor);
+    if (campoPago.text.trim().isEmpty) return soma;
+    return lerTotalEmCentavos(campoPago.text);
   }
 
   Future<void> _confirmar(RevisaoCaixa revisao, BigInt pago) async {
@@ -40,6 +56,8 @@ class _RevisaoPageState extends State<RevisaoPage> {
             'A compra de ${revisao.loja} ficará disponível apenas para consulta.\n\n'
             'Soma dos itens: ${moeda(revisao.soma)}. Valor pago: ${moeda(pago)}.'
             '${diferente ? '\nO valor pago difere da soma. Confirma esse pagamento?' : ''}',
+            semanticsLabel:
+                'A compra de ${revisao.loja} ficará disponível apenas para consulta. Soma dos itens: ${moedaFalada(revisao.soma)}. Valor pago: ${moedaFalada(pago)}. ${diferente ? 'O valor pago difere da soma. Confirma esse pagamento?' : ''}',
           ),
           actions: [
             TextButton(
@@ -67,6 +85,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
           .showSnackBar(const SnackBar(content: Text('Compra confirmada.')));
       Navigator.of(context).popUntil((r) => r.isFirst);
     } on CondicaoDaCompra catch (e) {
+      _reler();
       erro = e.mensagem;
     } on SqliteException {
       erro = 'Falha ao gravar. Sua compra continua disponível para revisão.';
@@ -81,14 +100,20 @@ class _RevisaoPageState extends State<RevisaoPage> {
       title: const Text('Revisão no caixa'),
       flexibleSpace: const CabecalhoVidro(),
     ),
-    body: ListenableBuilder(
-      listenable: widget.store,
-      builder: (context, _) {
-        final revisao = widget.store.revisarCaixa(widget.compra);
+    body: Builder(
+      builder: (context) {
+        final revisao = atual;
         if (revisao == null) {
           return const Center(child: Text('Compra encerrada.'));
         }
         final soma = revisao.soma, pago = _valorPago(soma);
+        final rotuloSoma = revisao.ausentes == 0
+            ? 'Soma dos itens'
+            : 'Soma parcial';
+        final grupos = <int, List<ItemDeCaixa>>{};
+        for (final item in revisao.itens) {
+          (grupos[item.etapa.id] ??= []).add(item);
+        }
         return FundoVidro(
           child: ListView(
             padding: const EdgeInsets.all(12),
@@ -105,7 +130,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                for (final item in revisao.itens.where((i) => i.etapa == etapa))
+                for (final item in grupos[etapa.id] ?? const <ItemDeCaixa>[])
                   PainelVidro(
                     child: ListTile(
                       title: Text(
@@ -133,15 +158,20 @@ class _RevisaoPageState extends State<RevisaoPage> {
               ],
               const SizedBox(height: 20),
               Text(
-                '${revisao.ausentes == 0 ? 'Soma dos itens' : 'Soma parcial'}: ${moeda(soma)}',
+                '$rotuloSoma: ${moeda(soma)}',
+                semanticsLabel: '$rotuloSoma: ${moedaFalada(soma)}',
               ),
               if (!revisao.completa)
-                Text(
-                  revisao.positivos.isEmpty
-                      ? 'Inclua um produto com quantidade positiva para finalizar.'
-                      : 'Variações sem preço: ${revisao.ausentes}. Toque na variação para corrigir.',
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    revisao.positivos.isEmpty
+                        ? 'Inclua um produto com quantidade positiva para finalizar.'
+                        : 'Variações sem preço: ${revisao.ausentes}. Toque na variação para corrigir.',
+                  ),
                 ),
               TextField(
+                controller: campoPago,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -153,8 +183,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
                       ? 'Informe um valor válido em reais.'
                       : null,
                 ),
-                onChanged: (valor) => setState(() {
-                  digitado = valor;
+                onChanged: (_) => setState(() {
                   erro = null;
                 }),
               ),

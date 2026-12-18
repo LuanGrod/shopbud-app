@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopbud/caixa/revisao_page.dart';
+import 'package:shopbud/compra/compra_page.dart';
+import 'package:shopbud/compra/decimal.dart';
 import 'package:shopbud/listas/listas_store.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -150,6 +151,14 @@ void main() {
     },
   );
 
+  test('Lê o valor pago além da faixa de um preço individual', () {
+    expect(
+      lerTotalEmCentavos('99999999999999999,99'),
+      BigInt.parse('9999999999999999999'),
+    );
+    expect(lerTotalEmCentavos('0,123'), isNull);
+  });
+
   testWidgets(
     'Revisão bloqueia falta de preço e confirma explicitamente soma e pago',
     (t) async {
@@ -160,9 +169,25 @@ void main() {
       s.definirQuantidade(f.compra, f.etapa, linha.id, 1000);
       await t.pumpWidget(
         MaterialApp(
-          home: RevisaoPage(store: s, compra: f.compra),
+          home: Builder(
+            builder: (ctx) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.push(
+                  ctx,
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompraPage(store: s, compra: f.compra),
+                  ),
+                ),
+                child: const Text('Retomar ensaio'),
+              ),
+            ),
+          ),
         ),
       );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Retomar ensaio'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Revisar no caixa'));
       await t.pumpAndSettle();
       expect(find.textContaining('Não informado'), findsOneWidget);
       expect(
@@ -173,21 +198,30 @@ void main() {
             .onPressed,
         isNull,
       );
-      s.salvarVariacao(
-        f.compra,
-        f.etapa,
-        dados('Renata', 2000),
-        nome: linha.nome,
-        linha: linha.id,
-      );
-      await t.pumpAndSettle();
       await t.enterText(find.byType(TextField), '19,00');
       await t.pumpAndSettle();
+      await t.tap(find.text('Macarrão'));
+      await t.pumpAndSettle();
+      final campo = find.widgetWithText(TextFormField, 'Preço unitário (R\$)');
+      await t.ensureVisible(campo);
+      await t.enterText(campo, '20,00');
+      await t.ensureVisible(find.text('Salvar'));
+      await t.tap(find.text('Salvar'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller?.text,
+        '19,00',
+      );
+      expect(
+        find.bySemanticsLabel('Soma dos itens: 20 reais e 0 centavos'),
+        findsOneWidget,
+      );
       await t.tap(find.text('Finalizar compra'));
       await t.pumpAndSettle();
       expect(find.textContaining('O valor pago difere'), findsOneWidget);
       await t.tap(find.text('Confirmar valor pago e compra'));
       await t.pumpAndSettle();
+      expect(find.text('Retomar ensaio'), findsOneWidget);
       expect(s.registroConfirmado(f.compra)?.pago, BigInt.from(1900));
     },
   );

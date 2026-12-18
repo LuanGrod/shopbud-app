@@ -56,19 +56,26 @@ extension CaixaLocal on ListasStore {
     if (ativa == null || ativa.id != compra) return null;
     final etapas = percursoDaCompra(compra);
     final itens = <ItemDeCaixa>[];
-    for (final etapa in etapas) {
-      for (final linha in linhasDoCorredor(etapa.id)) {
-        itens.add((
-          etapa: etapa,
-          linha: linha,
-          subtotal: subtotalLinha(
-            quantidadeMilesimos: linha.quantidadeMilesimos,
-            precoCentavos: linha.precoCentavos,
-            unidade: linha.unidade,
-            modo: linha.modo,
-          ),
-        ));
-      }
+    final porId = {for (final etapa in etapas) etapa.id: etapa};
+    for (final row in _db.select(
+      """
+      SELECT l.* FROM linhas_compra l JOIN percurso_compra p ON p.id=l.corredor_id
+      WHERE p.compra_id=? ORDER BY p.posicao,l.posicao
+      """,
+      [compra],
+    )) {
+      final linha = _lerLinha(row);
+      final etapa = porId[row['corredor_id']]!;
+      itens.add((
+        etapa: etapa,
+        linha: linha,
+        subtotal: subtotalLinha(
+          quantidadeMilesimos: linha.quantidadeMilesimos,
+          precoCentavos: linha.precoCentavos,
+          unidade: linha.unidade,
+          modo: linha.modo,
+        ),
+      ));
     }
     return RevisaoCaixa._(compra, ativa.loja, etapas, itens);
   }

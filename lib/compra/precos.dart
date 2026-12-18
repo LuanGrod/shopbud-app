@@ -58,6 +58,12 @@ String moeda(BigInt centavos) {
   return 'R\$ ${texto.substring(0, texto.length - 2)},${texto.substring(texto.length - 2)}';
 }
 
+String moedaFalada(BigInt centavos) {
+  final reais = centavos ~/ BigInt.from(100);
+  final resto = centavos % BigInt.from(100);
+  return '$reais ${reais == BigInt.one ? 'real' : 'reais'} e $resto ${resto == BigInt.one ? 'centavo' : 'centavos'}';
+}
+
 class TotalCarrinho {
   BigInt centavos = BigInt.zero;
   int semPreco = 0;
