@@ -22,6 +22,12 @@ Cada toque no microfone inicia uma captura de até 12 segundos. O app recebe PCM
 
 O botão do preço abre a câmera do Shopbud por CameraX. O reconhecimento usa o pacote latino embarcado de ML Kit e uma captura temporária, apagada ao terminar a leitura. A build de produção exclui a permissão de internet. A pessoa revisa o preço reconhecido, pode corrigi-lo e decide se o aplica ao campo; o formulário da variação conserva uma etapa separada de salvamento. Leituras sem preço, com valores concorrentes ou com base de preço incompatível remetem à digitação. Cancelar ou recusar a câmera mantém a edição em curso. [Modelo embarcado no Android](https://developers.google.com/ml-kit/vision/text-recognition/v2/android)
 
+## Aviso da compra ativa
+
+A05 publica um aviso local pelo Android usando um único identificador. O toque carrega o identificador da sessão; o aplicativo consulta o SQLite para abrir o corredor atual apenas se a compra ainda estiver ativa. O aviso usa um canal de baixa importância e pode ser dispensado. Uma dispensa persistida impede nova publicação para aquela sessão.
+
+No Android 13 ou superior, o app solicita autorização ao iniciar ou recuperar uma compra ativa que precisa do aviso. Após recusa, a pessoa continua usando a home. Um pedido interrompido antes de receber uma resposta pode ser apresentado em outra compra. A sincronização ao retomar o app considera a permissão atual. [Permissão de notificações no Android](https://developer.android.com/develop/ui/compose/notifications/notification-permission)
+
 ## Consequências, riscos e verificação
 
 Medir tamanho, latência e legibilidade no aparelho. Recusa, cancelamento e indisponibilidade deixam o formulário manual utilizável. Validar também o caminho bem-sucedido offline, além da degradação.

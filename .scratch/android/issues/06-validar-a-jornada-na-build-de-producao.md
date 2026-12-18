@@ -49,3 +49,8 @@ Na variação de ensaio, antes de salvar e ainda sem rede, ler no Shopbud uma et
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)
+
+
+### Notificação local da compra
+
+Cobrir [T-A05-01](../../../docs/testes.md#t-a05-01) no S24 com o dono do aparelho. Com permissão concedida, iniciar uma compra, trocar de corredor e conferir um único aviso. Tocar nele com o app aberto e após encerrar o processo (sem forçar parada pelo sistema). Em ambos os casos, conferir o corredor persistido e voltar à home. Dispensar o aviso pelo gesto do Android e retornar pela home: a compra continua e o aviso dispensado permanece oculto. Confirmar e descartar em sessões diferentes: o aviso desaparece. Na rodada com permissão negada, retomar pela home e concluir normalmente. O toque atrasado após substituição ou encerramento também tem cobertura automatizada no notebook.
