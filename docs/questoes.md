@@ -28,7 +28,7 @@ Tickets afetados — C03.
 
 ## Q5 · Se a quantidade mudar no modo total, qual valor permanece?
 
-Propor conservar o total digitado e recalcular só o equivalente, sinalizando a alteração. Com 630 g por R$ 28,35 passando a 700 g, isso dá R$ 40,50/kg. Manter R$ 45/kg mudaria o total para R$ 31,50.
+**Confirmado pelo dono do produto.** No modo total, conservar o valor digitado ao alterar a quantidade e recalcular o equivalente na unidade de referência. Com R$ 28,35, a mudança de 630 g para 700 g altera R$ 45,00/kg para R$ 40,50/kg.
 
 Tickets afetados — C03.
 

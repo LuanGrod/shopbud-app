@@ -14,6 +14,6 @@ Propor centavos para dinheiro e escala explícita para medidas. Guardar modo de 
 
 ## Consequências, riscos e verificação
 
-Congelar no registro quantidade, unidade, embalagem, preço de entrada e subtotal. Q4 confirmada: arredondar cada linha ao centavo mais próximo, com metade para cima. Somar os subtotais já arredondados.
+Congelar no registro quantidade, unidade, embalagem, preço de entrada e subtotal. Q4 confirmada: arredondar cada linha ao centavo mais próximo, com metade para cima. Somar os subtotais já arredondados. Q5 confirmada: no modo total, uma mudança na quantidade preserva o valor pago da linha e recalcula o preço equivalente.
 
 [Fontes do projeto](../README.md)
