@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/tema.dart';
+import '../etiqueta/preco_etiqueta.dart';
 import '../listas/listas_store.dart';
 import '../consultas/referencias.dart';
 import '../consultas/rotulo_preco.dart';
@@ -360,11 +361,13 @@ class _DetalhesState extends State<_Detalhes> {
     ].join('\n');
   }
 
+  late final campoPreco = TextEditingController(text: preco);
   late final focoPreco = FocusNode()..addListener(_atualizarFoco);
   void _atualizarFoco() => setState(() {});
   @override
   void dispose() {
     focoPreco.removeListener(_atualizarFoco);
+    campoPreco.dispose();
     focoPreco.dispose();
     super.dispose();
   }
@@ -503,7 +506,7 @@ class _DetalhesState extends State<_Detalhes> {
                         ],
                       ),
                       TextFormField(
-                        initialValue: preco,
+                        controller: campoPreco,
                         autofocus: widget.focarPreco,
                         focusNode: focoPreco,
                         decoration: InputDecoration(
@@ -511,6 +514,12 @@ class _DetalhesState extends State<_Detalhes> {
                               ? null
                               : referenciaDoCampo,
                           helperMaxLines: 8,
+                          suffixIcon: BotaoEtiqueta(
+                            aplicar: (valor) {
+                              campoPreco.text = valor;
+                              setState(() => preco = valor);
+                            },
+                          ),
                           labelText: modo == ModoPreco.total
                               ? 'Preço total (R\$)'
                               : 'Preço unitário (R\$)',
