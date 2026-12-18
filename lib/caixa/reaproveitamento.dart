@@ -75,8 +75,9 @@ extension Reaproveitamento on ListasStore {
           _vincular(destino['corredor'] as int, novo.chave.produto);
         }
       case DestinoDoModelo.criar:
-        if (escolha.loja.trim().isEmpty)
+        if (escolha.loja.trim().isEmpty) {
           throw const CondicaoDaCompra('Informe a loja da nova lista.');
+        }
         final lista = _inserirLista(escolha.loja);
         final destinos = <int, int>{};
         for (final item in atual.positivos) {

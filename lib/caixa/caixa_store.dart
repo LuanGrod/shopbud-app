@@ -29,6 +29,7 @@ class RevisaoCaixa {
   RevisaoCaixa._(
     this.compra,
     this.loja,
+    this.temOrigemVinculada,
     List<EtapaCompra> percurso,
     List<ItemDeCaixa> itens,
     List<ProdutoNovo> novos,
@@ -37,6 +38,7 @@ class RevisaoCaixa {
       novos = List.unmodifiable(novos);
   final int compra;
   final String loja;
+  final bool temOrigemVinculada;
   final List<EtapaCompra> percurso;
   final List<ItemDeCaixa> itens;
   final List<ProdutoNovo> novos;
@@ -80,9 +82,14 @@ extension CaixaLocal on ListasStore {
         ),
       ));
     }
+    final temOrigem = _db.select(
+      'SELECT 1 FROM origem_etapa o JOIN percurso_compra p ON p.id=o.etapa WHERE p.compra_id=? LIMIT 1',
+      [compra],
+    ).isNotEmpty;
     return RevisaoCaixa._(
       compra,
       ativa.loja,
+      temOrigem,
       etapas,
       itens,
       _novosParaOrigem(compra),

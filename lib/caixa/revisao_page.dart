@@ -27,8 +27,18 @@ class _RevisaoPageState extends State<RevisaoPage> {
     widget.store.addListener(_reler);
   }
 
-  void _reler() =>
-      setState(() => atual = widget.store.revisarCaixa(widget.compra));
+  void _reler() => setState(() {
+    final revisao = widget.store.revisarCaixa(widget.compra);
+    atual = revisao;
+    if (revisao != null && modelo.destino == DestinoDoModelo.incorporar) {
+      final validos = revisao.novos.map((n) => n.chave).toSet();
+      modelo = (
+        destino: modelo.destino,
+        selecionados: modelo.selecionados.intersection(validos),
+        loja: '',
+      );
+    }
+  });
   @override
   void dispose() {
     widget.store.removeListener(_reler);
@@ -50,16 +60,23 @@ class _RevisaoPageState extends State<RevisaoPage> {
     setState(() => confirmando = true);
     try {
       final diferente = pago != revisao.soma;
+      final escolha = modelo;
+      final resumo = switch (escolha.destino) {
+        DestinoDoModelo.manter => 'Nenhuma lista será alterada.',
+        DestinoDoModelo.incorporar =>
+          'Vínculos a incorporar na origem: ${escolha.selecionados.length}.',
+        DestinoDoModelo.criar => 'Nova lista: ${escolha.loja.trim()}.',
+      };
       final confirmado = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
           title: const Text('Finalizar compra definitivamente?'),
           content: Text(
-            'A compra de ${revisao.loja} ficará disponível apenas para consulta.\n\n'
+            'A compra de ${revisao.loja} ficará disponível apenas para consulta. $resumo\n\n'
             'Soma dos itens: ${moeda(revisao.soma)}. Valor pago: ${moeda(pago)}.'
             '${diferente ? '\nO valor pago difere da soma. Confirma esse pagamento?' : ''}',
             semanticsLabel:
-                'A compra de ${revisao.loja} ficará disponível apenas para consulta. Soma dos itens: ${moedaFalada(revisao.soma)}. Valor pago: ${moedaFalada(pago)}. ${diferente ? 'O valor pago difere da soma. Confirma esse pagamento?' : ''}',
+                'A compra de ${revisao.loja} ficará disponível apenas para consulta. $resumo Soma dos itens: ${moedaFalada(revisao.soma)}. Valor pago: ${moedaFalada(pago)}. ${diferente ? 'O valor pago difere da soma. Confirma esse pagamento?' : ''}',
           ),
           actions: [
             TextButton(
@@ -82,7 +99,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
         revisao,
         pago,
         diferencaConfirmada: diferente,
-        modelo: modelo,
+        modelo: escolha,
       );
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Compra confirmada.')));
@@ -200,7 +217,14 @@ class _RevisaoPageState extends State<RevisaoPage> {
               ),
               if (erro != null) Semantics(liveRegion: true, child: Text(erro!)),
               FilledButton(
-                onPressed: !revisao.completa || pago == null || confirmando
+                onPressed:
+                    !revisao.completa ||
+                        pago == null ||
+                        confirmando ||
+                        (modelo.destino == DestinoDoModelo.incorporar &&
+                            modelo.selecionados.isEmpty) ||
+                        (modelo.destino == DestinoDoModelo.criar &&
+                            modelo.loja.trim().isEmpty)
                     ? null
                     : () => _confirmar(revisao, pago),
                 child: const Text('Finalizar compra'),

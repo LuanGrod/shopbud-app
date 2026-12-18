@@ -138,4 +138,83 @@ void main() {
     await tocar('Confirmar compra');
     expect(s.listas().map((l) => l.nome), contains('Loja B'));
   });
+
+  testWidgets(
+    'Atualiza a seleção visível sem perder a outra identidade homônima',
+    (t) async {
+      final s = ListasStore.abrir(':memory:');
+      addTearDown(s.dispose);
+      final f = preparar(s);
+      for (final marca in ['A', 'B']) {
+        s.salvarVariacao(
+          f.compra,
+          f.etapa,
+          dados(marca, 100),
+          nome: 'Molho',
+          criarDistinto: true,
+        );
+      }
+      final novos = s.revisarCaixa(f.compra)!.novos;
+      await t.pumpWidget(
+        MaterialApp(
+          home: RevisaoPage(store: s, compra: f.compra),
+        ),
+      );
+      Future<void> tocar(Finder alvo) async {
+        await t.ensureVisible(alvo);
+        await t.pumpAndSettle();
+        await t.tap(alvo);
+        await t.pumpAndSettle();
+      }
+
+      await tocar(find.text('Reaproveitar lista'));
+      await tocar(find.text('Escolher produtos novos'));
+      for (final novo in novos) {
+        await tocar(find.textContaining('Cadastro ${novo.chave.produto}'));
+      }
+      final linha = s
+          .linhasDoCorredor(f.etapa)
+          .firstWhere((l) => l.produtoId == novos.first.chave.produto);
+      s.definirQuantidade(f.compra, f.etapa, linha.id, 0);
+      await t.pumpAndSettle();
+      await tocar(find.text('Finalizar compra'));
+      await tocar(find.text('Confirmar compra'));
+      final vinculos = s.produtosDoCorredor(s.corredores(f.lista).single.id);
+      expect(vinculos.map((p) => p.id), contains(novos.last.chave.produto));
+      expect(
+        vinculos.map((p) => p.id),
+        isNot(contains(novos.first.chave.produto)),
+      );
+    },
+  );
+  test('Ativa v11 conserva as linhas e permite reaproveitar sem inferir o corredor original', () {
+    final pasta = Directory.systemTemp.createTempSync();
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final path = '${pasta.path}/v11';
+    final inicial = ListasStore.abrir(path);
+    final f = preparar(inicial);
+    inicial.salvarVariacao(f.compra, f.etapa, dados('A', 105), nome: 'Molho');
+    inicial.dispose();
+    final antiga = sqlite3.open(path);
+    antiga.execute(
+      'DROP TABLE origem_etapa; DROP TABLE produtos_iniciais; PRAGMA user_version=11;',
+    );
+    antiga.close();
+    final s = ListasStore.abrir(path);
+    addTearDown(s.dispose);
+    final rev = s.revisarCaixa(f.compra)!;
+    expect(rev.temOrigemVinculada, isFalse);
+    expect(rev.novos, isEmpty);
+    expect(rev.soma, BigInt.from(105));
+    s.confirmarCompra(
+      rev,
+      rev.soma,
+      modelo: (destino: DestinoDoModelo.criar, selecionados: {}, loja: 'Outra'),
+    );
+    expect(s.listas().length, 2);
+    expect(
+      s.produtosDoCorredor(s.corredores(f.lista).single.id).map((p) => p.nome),
+      ['Macarrão'],
+    );
+  });
 }
