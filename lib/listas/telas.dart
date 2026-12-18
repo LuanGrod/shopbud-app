@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import 'listas_store.dart';
 import 'nome_dialog.dart';
+import 'produtos_page.dart';
 
 class ListasPage extends StatelessWidget {
   const ListasPage({super.key, required this.store});
@@ -174,17 +175,12 @@ class PercursoPage extends StatelessWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) => Scaffold(
-                          appBar: AppBar(
-                            title: Text(
-                              corredor.nome,
-                              semanticsLabel:
-                                  '${corredor.nome}, ${lista.nome}, posição ${index + 1} de ${corredores.length}',
-                            ),
-                          ),
-                          body: const Center(
-                            child: Text('Nenhum produto neste corredor.'),
-                          ),
+                        builder: (_) => ProdutosPage(
+                          store: store,
+                          lista: lista,
+                          corredor: corredor,
+                          posicao: index + 1,
+                          totalCorredores: corredores.length,
                         ),
                       ),
                     ),

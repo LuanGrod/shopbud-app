@@ -1,6 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nome_produto.dart';
+
+part 'catalogo.dart';
+
 typedef Lista = ({int id, String nome});
 typedef Corredor = ({int id, String nome});
 
@@ -15,9 +19,11 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        switch (db.userVersion) {
-          case 0:
-            db.execute('''
+        if (db.userVersion > 2 || db.userVersion < 0) {
+          throw StateError('Versão da base incompatível.');
+        }
+        if (db.userVersion == 0) {
+          db.execute('''
               CREATE TABLE listas (
                 id INTEGER PRIMARY KEY, nome TEXT NOT NULL CHECK(trim(nome) <> '')
               );
@@ -29,11 +35,11 @@ class ListasStore extends ChangeNotifier {
                 UNIQUE(lista_id, posicao)
               );
             ''');
-            db.userVersion = 1;
-          case 1:
-            break;
-          default:
-            throw StateError('Versão da base incompatível.');
+          db.userVersion = 1;
+        }
+        if (db.userVersion == 1) {
+          db.execute(_esquemaCatalogo);
+          db.userVersion = 2;
         }
       });
       return store;
@@ -52,6 +58,11 @@ class ListasStore extends ChangeNotifier {
       _db.execute('ROLLBACK');
       rethrow;
     }
+  }
+
+  void _alterar(void Function() executar) {
+    _transacao(executar);
+    notifyListeners();
   }
 
   List<Lista> listas() => _nomes('SELECT id, nome FROM listas ORDER BY id', []);
