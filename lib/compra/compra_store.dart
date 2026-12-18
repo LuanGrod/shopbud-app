@@ -182,6 +182,14 @@ extension ComprasLocais on ListasStore {
           [compra, etapa['nome'], etapa['posicao']],
         );
         final corredor = _db.lastInsertRowId;
+        _db.execute('INSERT INTO origem_etapa(etapa,corredor) VALUES(?,?)', [
+          corredor,
+          etapa['id'],
+        ]);
+        _db.execute(
+          'INSERT OR IGNORE INTO produtos_iniciais(compra,produto) SELECT ?,produto_id FROM vinculos WHERE corredor_id=?',
+          [compra, etapa['id']],
+        );
         _db.execute(
           '''
           INSERT INTO linhas_compra(corredor_id,produto_id,nome,posicao)

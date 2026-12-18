@@ -7,6 +7,7 @@ import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
 part '../caixa/caixa_store.dart';
+part '../caixa/reaproveitamento.dart';
 part '../compra/compra_store.dart';
 part '../compra/variacoes_store.dart';
 part '../compra/unidades_store.dart';
@@ -28,7 +29,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 11 || db.userVersion < 0) {
+        if (db.userVersion > 12 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -91,6 +92,10 @@ class ListasStore extends ChangeNotifier {
         if (db.userVersion == 10) {
           db.execute(_esquemaCaixa);
           db.userVersion = 11;
+        }
+        if (db.userVersion == 11) {
+          db.execute(_esquemaReaproveitamento);
+          db.userVersion = 12;
         }
       });
       final prefs = db

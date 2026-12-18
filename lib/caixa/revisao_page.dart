@@ -6,6 +6,7 @@ import '../compra/decimal.dart';
 import '../compra/precos.dart';
 import '../compra/variacao_widgets.dart';
 import '../listas/listas_store.dart';
+import 'destino_modelo.dart';
 
 class RevisaoPage extends StatefulWidget {
   const RevisaoPage({super.key, required this.store, required this.compra});
@@ -37,6 +38,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
 
   String? erro;
   bool confirmando = false;
+  EscolhaDeModelo modelo = manterModelo;
 
   BigInt? _valorPago(BigInt soma) {
     if (campoPago.text.trim().isEmpty) return soma;
@@ -80,6 +82,7 @@ class _RevisaoPageState extends State<RevisaoPage> {
         revisao,
         pago,
         diferencaConfirmada: diferente,
+        modelo: modelo,
       );
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Compra confirmada.')));
@@ -184,6 +187,14 @@ class _RevisaoPageState extends State<RevisaoPage> {
                       : null,
                 ),
                 onChanged: (_) => setState(() {
+                  erro = null;
+                }),
+              ),
+              DestinoModelo(
+                revisao: revisao,
+                escolha: modelo,
+                alterar: (nova) => setState(() {
+                  modelo = nova;
                   erro = null;
                 }),
               ),

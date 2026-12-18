@@ -31,12 +31,15 @@ class RevisaoCaixa {
     this.loja,
     List<EtapaCompra> percurso,
     List<ItemDeCaixa> itens,
+    List<ProdutoNovo> novos,
   ) : percurso = List.unmodifiable(percurso),
-      itens = List.unmodifiable(itens);
+      itens = List.unmodifiable(itens),
+      novos = List.unmodifiable(novos);
   final int compra;
   final String loja;
   final List<EtapaCompra> percurso;
   final List<ItemDeCaixa> itens;
+  final List<ProdutoNovo> novos;
   Iterable<ItemDeCaixa> get positivos =>
       itens.where((item) => item.linha.quantidadeMilesimos > 0);
   int get ausentes => positivos.where((item) => item.subtotal == null).length;
@@ -77,7 +80,13 @@ extension CaixaLocal on ListasStore {
         ),
       ));
     }
-    return RevisaoCaixa._(compra, ativa.loja, etapas, itens);
+    return RevisaoCaixa._(
+      compra,
+      ativa.loja,
+      etapas,
+      itens,
+      _novosParaOrigem(compra),
+    );
   }
 
   RegistroDeCompra? registroConfirmado(int compra) {
@@ -102,6 +111,7 @@ extension CaixaLocal on ListasStore {
     RevisaoCaixa vista,
     BigInt pago, {
     bool diferencaConfirmada = false,
+    EscolhaDeModelo modelo = manterModelo,
   }) {
     return _alterar(() {
       final anterior = registroConfirmado(vista.compra);
@@ -123,6 +133,14 @@ extension CaixaLocal on ListasStore {
           'Confirme o valor pago diferente da soma.',
         );
       }
+      _aplicarEscolha(atual, modelo);
+      _db.execute('DELETE FROM produtos_iniciais WHERE compra=?', [
+        vista.compra,
+      ]);
+      _db.execute(
+        'DELETE FROM origem_etapa WHERE etapa IN (SELECT id FROM percurso_compra WHERE compra_id=?)',
+        [vista.compra],
+      );
       for (final item in atual.itens) {
         if (item.linha.quantidadeMilesimos == 0) {
           _db.execute('DELETE FROM linhas_compra WHERE id=?', [item.linha.id]);
