@@ -18,6 +18,8 @@ Como pessoa que faz compras, quero rever o que paguei mesmo depois de mudar meus
 
 - Finalizar em duas datas. Renomear produto e loja, excluir a lista original. Reabrir a compra mais antiga e conferir os nomes, a ordem, os valores e as duas marcas originais. Verificar leitura exclusiva pela tela e pela operação pública de alteração. [T-H03-01](../../../docs/testes.md#t-h03-01)
 
+- Cobrir [T-L03-02](../../../docs/testes.md#t-l03-02) em integração. Finalizar na origem, duplicar como nova loja, iniciar pela cópia e conferir quantidade zero, preço atual ausente e histórico exclusivo da filial de origem.
+
 ## Referências
 
 [Especificação](../spec.md#h03) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [Questões de produto](../../../docs/questoes.md)

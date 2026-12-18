@@ -1,6 +1,6 @@
 # L03 · Duplicar o percurso da loja
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [L02](02-vincular-produtos-do-catalogo.md)
 
@@ -12,9 +12,9 @@ Como pessoa que faz compras, quero adaptar uma lista existente para visitar outr
 
 ## Escopo e aceite
 
-- [ ] Pedir novo nome, copiar posições, produtos e corredores vazios, preservar vínculos ao catálogo. A nova lista começa sem compras próprias.
+- [x] Pedir novo nome, copiar posições, produtos e corredores vazios, preservar vínculos ao catálogo. A nova lista começa sem compras próprias.
 
-- [ ] Duplicar copia apenas o modelo, sem quantidade, preço ou histórico herdado.
+- [x] Duplicar copia apenas o modelo, sem quantidade, preço ou histórico herdado.
 
 ## Como verificar
 
@@ -25,3 +25,9 @@ Como pessoa que faz compras, quero adaptar uma lista existente para visitar outr
 ## Referências
 
 [Especificação](../spec.md#l03) · [ADR 0004](../../../docs/adr/0004-identidade-compartilhada-e-intercambio.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `0eb07ab`. A cópia cria a filial, os corredores e os vínculos em uma transação. Preserva os produtos globais e suas posições locais, inclusive quando há homônimos. O SQL de duplicação consulta apenas a estrutura do modelo.
+
+A revisão de padrões identificou repetição na inserção da filial. A revisão de aceite encontrou falta de cobertura da reabertura e da exclusão concorrente da origem durante o diálogo. O commit `93f563c` consolidou a inserção e tratou ambos os cenários. Treze testes passaram no notebook, além da análise e da formatação. T-L03-01 exercitou a independência após reabrir a base em arquivo. T-L03-02 será exercitado no [H03](../../caixa/issues/03-consultar-uma-compra-como-ocorreu.md), quando existir histórico consultável.
