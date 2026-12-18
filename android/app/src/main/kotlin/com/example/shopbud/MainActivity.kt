@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == AvisoCompra.PEDIDO_PERMISSAO) {
+            AvisoCompra(this).registrarRespostaPermissao(grantResults)
             canalAvisos?.invokeMethod("reconciliar", null)
         }
     }

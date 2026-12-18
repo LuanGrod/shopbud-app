@@ -102,4 +102,19 @@ void main() {
       expect(store.compraAtiva(), isNull);
     },
   );
+  testWidgets(
+    'Retornar ao primeiro plano reconcilia a sessão persistida sem abrir compra por conta própria',
+    (t) async {
+      await t.pumpWidget(MainApp(abrir: () async => store));
+      await t.pumpAndSettle();
+      final compra = store.iniciarCompra(1);
+      await t.pumpAndSettle();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(sincronizacoes, [null, compra, compra]);
+      expect(find.byType(CompraPage), findsNothing);
+      expect(find.text('Retomar compra'), findsOneWidget);
+    },
+  );
 }

@@ -72,8 +72,9 @@ class _AvisosDaCompraState extends State<AvisosDaCompra>
   Future<void> _toque() async {
     try {
       final id = await canal.invokeMethod<int>('consumirToque');
-      if (!mounted || id == null || widget.store.compraAtiva()?.id != id)
+      if (!mounted || id == null || widget.store.compraAtiva()?.id != id) {
         return;
+      }
       widget.navigator.currentState?.pushAndRemoveUntil(
         MaterialPageRoute<void>(
           builder: (_) => CompraPage(store: widget.store, compra: id),
