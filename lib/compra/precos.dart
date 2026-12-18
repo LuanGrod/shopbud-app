@@ -31,7 +31,17 @@ BigInt? subtotalLinha({
   );
 }
 
-BigInt? equivalenteCentavos({
+class PrecoExato implements Comparable<PrecoExato> {
+  const PrecoExato(this._n, this._d);
+  final BigInt _n, _d;
+  BigInt get centavos => _arredondar(_n, _d);
+  @override
+  int compareTo(PrecoExato outro) => (_n * outro._d).compareTo(outro._n * _d);
+  BigInt diferencaCentavos(PrecoExato outro) =>
+      _arredondar((_n * outro._d - outro._n * _d).abs(), _d * outro._d);
+}
+
+PrecoExato? precoReferenciaExato({
   required int quantidadeMilesimos,
   required int? precoCentavos,
   required String unidade,
@@ -41,17 +51,29 @@ BigInt? equivalenteCentavos({
   final preco = BigInt.from(precoCentavos);
   final fator = _fatorReferencia(unidade);
   return switch (modo) {
-    ModoPreco.unitario => preco * BigInt.from(fator),
-    ModoPreco.porReferencia => preco,
+    ModoPreco.unitario => PrecoExato(preco * BigInt.from(fator), BigInt.one),
+    ModoPreco.porReferencia => PrecoExato(preco, BigInt.one),
     ModoPreco.total =>
       quantidadeMilesimos == 0
           ? null
-          : _arredondar(
+          : PrecoExato(
               preco * BigInt.from(fator * 1000),
               BigInt.from(quantidadeMilesimos),
             ),
   };
 }
+
+BigInt? equivalenteCentavos({
+  required int quantidadeMilesimos,
+  required int? precoCentavos,
+  required String unidade,
+  required ModoPreco modo,
+}) => precoReferenciaExato(
+  quantidadeMilesimos: quantidadeMilesimos,
+  precoCentavos: precoCentavos,
+  unidade: unidade,
+  modo: modo,
+)?.centavos;
 
 String moeda(BigInt centavos) {
   final texto = centavos.toString().padLeft(3, '0');

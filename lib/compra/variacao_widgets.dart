@@ -3,6 +3,8 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
+import '../consultas/referencias.dart';
+import '../consultas/rotulo_preco.dart';
 import 'decimal.dart';
 import 'precos.dart';
 import 'seletor_unidade.dart';
@@ -24,6 +26,7 @@ Future<void> abrirDetalhes(
   int compra,
   int corredor, {
   LinhaCompra? linha,
+  bool focarPreco = false,
 }) async {
   final outra = await showModalBottomSheet<bool>(
     context: context,
@@ -34,6 +37,7 @@ Future<void> abrirDetalhes(
       compra: compra,
       corredor: corredor,
       linha: linha,
+      focarPreco: focarPreco,
     ),
   );
   if (outra == true && context.mounted && linha != null) {
@@ -151,25 +155,35 @@ class VariacaoTile extends StatelessWidget {
         children: [
           ListTile(
             title: Text(linha.nome),
-            subtitle: Text(
-              [
-                if (linha.marca.isNotEmpty) linha.marca,
-                if (linha.embalagem.isNotEmpty) linha.embalagem,
-                if (linha.quantidadeMilesimos == 0) 'Pendente',
-                if (linha.precoCentavos == null)
-                  linha.zeroAConfirmar
-                      ? 'Não informado · confirme o preço zero'
-                      : 'Não informado'
-                else
-                  switch (linha.modo) {
-                    ModoPreco.total =>
-                      '${moeda(BigInt.from(linha.precoCentavos!))} pela linha',
-                    ModoPreco.unitario =>
-                      '${moeda(BigInt.from(linha.precoCentavos!))}/${linha.unidade}',
-                    ModoPreco.porReferencia =>
-                      '${moeda(BigInt.from(linha.precoCentavos!))}/${unidadeReferencia(linha.unidade)}',
-                  },
-              ].join(' · '),
+            subtitle: InkWell(
+              onTap: () => abrirDetalhes(
+                context,
+                store,
+                compra,
+                corredor,
+                linha: linha,
+                focarPreco: true,
+              ),
+              child: Text(
+                [
+                  if (linha.marca.isNotEmpty) linha.marca,
+                  if (linha.embalagem.isNotEmpty) linha.embalagem,
+                  if (linha.quantidadeMilesimos == 0) 'Pendente',
+                  if (linha.precoCentavos == null)
+                    linha.zeroAConfirmar
+                        ? 'Não informado · confirme o preço zero'
+                        : 'Não informado'
+                  else
+                    switch (linha.modo) {
+                      ModoPreco.total =>
+                        '${moeda(BigInt.from(linha.precoCentavos!))} pela linha',
+                      ModoPreco.unitario =>
+                        '${moeda(BigInt.from(linha.precoCentavos!))}/${linha.unidade}',
+                      ModoPreco.porReferencia =>
+                        '${moeda(BigInt.from(linha.precoCentavos!))}/${unidadeReferencia(linha.unidade)}',
+                    },
+                ].join(' · '),
+              ),
             ),
             onTap: detalhes,
             trailing: IconButton(
@@ -216,11 +230,13 @@ class _Detalhes extends StatefulWidget {
     required this.corredor,
     this.linha,
     this.produto,
+    this.focarPreco = false,
   });
   final ListasStore store;
   final int compra, corredor;
   final LinhaCompra? linha;
   final Produto? produto;
+  final bool focarPreco;
   @override
   State<_Detalhes> createState() => _DetalhesState();
 }
@@ -297,6 +313,40 @@ class _DetalhesState extends State<_Detalhes> {
     Navigator.pop(context);
   }
 
+  int? produtoConsultado;
+  Map<Apresentacao, Referencias> referencias = {};
+  String get referenciaDoCampo {
+    final id = widget.linha?.produtoId ?? widget.produto?.id ?? escolhido?.id;
+    if (id != produtoConsultado) {
+      referencias = id == null
+          ? {}
+          : referenciasPorApresentacao(widget.store.comprasDoProduto(id));
+      produtoConsultado = id;
+    }
+    final chave = apresentacao(marca, embalagem, unidade);
+    final registro = referencias[chave]?.menor;
+    if (registro == null) return 'Ainda sem histórico de preço';
+    final atual = precoReferenciaExato(
+      quantidadeMilesimos: lerDecimalEscalado(qtd, 3) ?? 0,
+      precoCentavos: lerDecimalEscalado(preco, 2),
+      unidade: unidade,
+      modo: modo,
+    );
+    return [
+      rotuloHistorico('Menor preço', registro, chave.unidade),
+      if (atual != null) compararComMenor(atual, registro.preco, chave.unidade),
+    ].join('\n');
+  }
+
+  late final focoPreco = FocusNode()..addListener(_atualizarFoco);
+  void _atualizarFoco() => setState(() {});
+  @override
+  void dispose() {
+    focoPreco.removeListener(_atualizarFoco);
+    focoPreco.dispose();
+    super.dispose();
+  }
+
   List<Produto> sugestoes = [];
   String? falhaNaConsulta;
 
@@ -313,188 +363,229 @@ class _DetalhesState extends State<_Detalhes> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: SafeArea(
-          top: false,
-          child: Form(
-            key: form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  novo ? 'Adicionar produto' : nome,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                if (novo)
-                  TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: 'Nome do produto',
-                    ),
-                    validator: (v) =>
-                        (v ?? '').trim().isEmpty ? 'Informe o produto.' : null,
-                    onChanged: (v) => setState(() {
-                      nome = v;
-                      consultarNome();
-                      escolhido = null;
-                      distinto = false;
-                      erro = null;
-                    }),
-                  ),
-                if (falhaNaConsulta != null)
-                  TextButton(
-                    onPressed: () => setState(consultarNome),
-                    child: const Text(
-                      'Falha ao consultar o catálogo. Tentar novamente',
-                    ),
-                  ),
-                if (sugestoes.isNotEmpty) ...[
-                  for (final p in sugestoes)
-                    ChoiceChip(
-                      label: Text('${p.nome} · cadastro ${p.id}'),
-                      selected: escolhido == p,
-                      onSelected: (_) => setState(() {
-                        escolhido = p;
-                        distinto = false;
-                        erro = null;
-                      }),
-                    ),
-                  ChoiceChip(
-                    label: const Text('Criar produto distinto'),
-                    selected: distinto,
-                    onSelected: (_) => setState(() {
-                      escolhido = null;
-                      distinto = true;
-                      erro = null;
-                    }),
-                  ),
-                ],
-                TextFormField(
-                  initialValue: qtd,
-                  decoration: const InputDecoration(labelText: 'Quantidade'),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (v) => setState(() => qtd = v),
-                  validator: (v) => lerDecimalEscalado(v ?? '', 3) == null
-                      ? 'Informe uma quantidade com até três casas decimais.'
-                      : null,
-                ),
-                SeletorUnidade(
-                  store: widget.store,
-                  sigla: unidade,
-                  aoEscolher: (v) => setState(() {
-                    unidade = v;
-                    if (modo == ModoPreco.porReferencia &&
-                        unidadeReferencia(v) == v) {
-                      modo = ModoPreco.unitario;
-                    }
-                  }),
-                ),
-                TextFormField(
-                  initialValue: marca,
-                  decoration: const InputDecoration(labelText: 'Marca'),
-                  onChanged: (v) => marca = v,
-                ),
-                TextFormField(
-                  initialValue: embalagem,
-                  decoration: const InputDecoration(labelText: 'Embalagem'),
-                  onChanged: (v) => embalagem = v,
-                ),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    for (final opcao in ModoPreco.values)
-                      if (opcao != ModoPreco.porReferencia ||
-                          unidadeReferencia(unidade) != unidade)
-                        ChoiceChip(
-                          label: Text(switch (opcao) {
-                            ModoPreco.unitario => 'Por $unidade',
-                            ModoPreco.porReferencia =>
-                              'Por ${unidadeReferencia(unidade)}',
-                            ModoPreco.total => 'Total da linha',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: SafeArea(
+                top: false,
+                child: Form(
+                  key: form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        novo ? 'Adicionar produto' : nome,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      if (novo)
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Nome do produto',
+                          ),
+                          validator: (v) => (v ?? '').trim().isEmpty
+                              ? 'Informe o produto.'
+                              : null,
+                          onChanged: (v) => setState(() {
+                            nome = v;
+                            consultarNome();
+                            escolhido = null;
+                            distinto = false;
+                            erro = null;
                           }),
-                          selected: modo == opcao,
-                          onSelected: (_) => setState(() => modo = opcao),
                         ),
-                  ],
-                ),
-                TextFormField(
-                  initialValue: preco,
-                  decoration: InputDecoration(
-                    labelText: modo == ModoPreco.total
-                        ? 'Preço total (R\$)'
-                        : 'Preço unitário (R\$)',
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (v) => setState(() => preco = v),
-                  validator: (v) =>
-                      (v ?? '').trim().isNotEmpty &&
-                          lerDecimalEscalado(v!, 2) == null
-                      ? 'Informe um preço com até duas casas decimais.'
-                      : null,
-                ),
-                if (equivalenteCentavos(
-                      quantidadeMilesimos: lerDecimalEscalado(qtd, 3) ?? 0,
-                      precoCentavos: lerDecimalEscalado(preco, 2),
-                      unidade: unidade,
-                      modo: modo,
-                    )
-                    case final equivalente?)
-                  Text(
-                    'Equivalente a ${moeda(equivalente)}/${unidadeReferencia(unidade)}',
-                  ),
-                TextFormField(
-                  initialValue: observacao,
-                  decoration: const InputDecoration(labelText: 'Observação'),
-                  onChanged: (v) => observacao = v,
-                ),
-                if (erro != null)
-                  Text(
-                    erro!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                FilledButton(
-                  onPressed: falhaNaConsulta == null ? salvar : null,
-                  child: const Text('Salvar'),
-                ),
-                if (widget.linha != null) ...[
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Adicionar outra marca ou embalagem'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      final falha = _gravar(
-                        () => widget.store.removerVariacao(
-                          widget.compra,
-                          widget.corredor,
-                          widget.linha!.id,
+                      if (falhaNaConsulta != null)
+                        TextButton(
+                          onPressed: () => setState(consultarNome),
+                          child: const Text(
+                            'Falha ao consultar o catálogo. Tentar novamente',
+                          ),
                         ),
-                      );
-                      if (falha == null) {
-                        Navigator.pop(context);
-                        return;
-                      }
-                      setState(() => erro = falha);
-                    },
-                    child: const Text('Remover esta variação'),
+                      if (sugestoes.isNotEmpty) ...[
+                        for (final p in sugestoes)
+                          ChoiceChip(
+                            label: Text('${p.nome} · cadastro ${p.id}'),
+                            selected: escolhido == p,
+                            onSelected: (_) => setState(() {
+                              escolhido = p;
+                              distinto = false;
+                              erro = null;
+                            }),
+                          ),
+                        ChoiceChip(
+                          label: const Text('Criar produto distinto'),
+                          selected: distinto,
+                          onSelected: (_) => setState(() {
+                            escolhido = null;
+                            distinto = true;
+                            erro = null;
+                          }),
+                        ),
+                      ],
+                      TextFormField(
+                        initialValue: qtd,
+                        decoration: const InputDecoration(
+                          labelText: 'Quantidade',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (v) => setState(() => qtd = v),
+                        validator: (v) => lerDecimalEscalado(v ?? '', 3) == null
+                            ? 'Informe uma quantidade com até três casas decimais.'
+                            : null,
+                      ),
+                      SeletorUnidade(
+                        store: widget.store,
+                        sigla: unidade,
+                        aoEscolher: (v) => setState(() {
+                          unidade = v;
+                          if (modo == ModoPreco.porReferencia &&
+                              unidadeReferencia(v) == v) {
+                            modo = ModoPreco.unitario;
+                          }
+                        }),
+                      ),
+                      TextFormField(
+                        initialValue: marca,
+                        decoration: const InputDecoration(labelText: 'Marca'),
+                        onChanged: (v) => setState(() => marca = v),
+                      ),
+                      TextFormField(
+                        initialValue: embalagem,
+                        decoration: const InputDecoration(
+                          labelText: 'Embalagem',
+                        ),
+                        onChanged: (v) => setState(() => embalagem = v),
+                      ),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final opcao in ModoPreco.values)
+                            if (opcao != ModoPreco.porReferencia ||
+                                unidadeReferencia(unidade) != unidade)
+                              ChoiceChip(
+                                label: Text(switch (opcao) {
+                                  ModoPreco.unitario => 'Por $unidade',
+                                  ModoPreco.porReferencia =>
+                                    'Por ${unidadeReferencia(unidade)}',
+                                  ModoPreco.total => 'Total da linha',
+                                }),
+                                selected: modo == opcao,
+                                onSelected: (_) => setState(() => modo = opcao),
+                              ),
+                        ],
+                      ),
+                      TextFormField(
+                        initialValue: preco,
+                        autofocus: widget.focarPreco,
+                        focusNode: focoPreco,
+                        decoration: InputDecoration(
+                          helperText: focoPreco.hasFocus
+                              ? null
+                              : referenciaDoCampo,
+                          helperMaxLines: 8,
+                          labelText: modo == ModoPreco.total
+                              ? 'Preço total (R\$)'
+                              : 'Preço unitário (R\$)',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (v) => setState(() => preco = v),
+                        validator: (v) =>
+                            (v ?? '').trim().isNotEmpty &&
+                                lerDecimalEscalado(v!, 2) == null
+                            ? 'Informe um preço com até duas casas decimais.'
+                            : null,
+                      ),
+                      if (equivalenteCentavos(
+                            quantidadeMilesimos:
+                                lerDecimalEscalado(qtd, 3) ?? 0,
+                            precoCentavos: lerDecimalEscalado(preco, 2),
+                            unidade: unidade,
+                            modo: modo,
+                          )
+                          case final equivalente?)
+                        Text(
+                          'Equivalente a ${moeda(equivalente)}/${unidadeReferencia(unidade)}',
+                        ),
+                      TextFormField(
+                        initialValue: observacao,
+                        decoration: const InputDecoration(
+                          labelText: 'Observação',
+                        ),
+                        onChanged: (v) => observacao = v,
+                      ),
+                      if (erro != null)
+                        Text(
+                          erro!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      FilledButton(
+                        onPressed: falhaNaConsulta == null ? salvar : null,
+                        child: const Text('Salvar'),
+                      ),
+                      if (widget.linha != null) ...[
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text(
+                            'Adicionar outra marca ou embalagem',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            final falha = _gravar(
+                              () => widget.store.removerVariacao(
+                                widget.compra,
+                                widget.corredor,
+                                widget.linha!.id,
+                              ),
+                            );
+                            if (falha == null) {
+                              Navigator.pop(context);
+                              return;
+                            }
+                            setState(() => erro = falha);
+                          },
+                          child: const Text('Remover esta variação'),
+                        ),
+                      ],
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancelar'),
+                      ),
+                    ],
                   ),
-                ],
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          if (focoPreco.hasFocus)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    (MediaQuery.sizeOf(context).height -
+                        MediaQuery.viewInsetsOf(context).bottom) *
+                    .35,
+              ),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(referenciaDoCampo),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

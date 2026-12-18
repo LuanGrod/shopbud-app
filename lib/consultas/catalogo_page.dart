@@ -4,6 +4,8 @@ import '../aparencia/tema.dart';
 import '../listas/listas_store.dart';
 import '../listas/nome_dialog.dart';
 import 'historico_page.dart';
+import 'referencias.dart';
+import 'rotulo_preco.dart';
 
 class CatalogoPage extends StatefulWidget {
   const CatalogoPage({super.key, required this.store});
@@ -94,6 +96,7 @@ class DetalheProdutoPage extends StatelessWidget {
     builder: (context, _) {
       final atual = store.produtoPorId(produto);
       final compras = store.comprasDoProduto(produto);
+      final referencias = referenciasPorApresentacao(compras).entries.toList();
       return Scaffold(
         appBar: AppBar(
           flexibleSpace: const CabecalhoVidro(),
@@ -117,7 +120,7 @@ class DetalheProdutoPage extends StatelessWidget {
         ),
         body: FundoVidro(
           child: ListView.builder(
-            itemCount: compras.length + 1,
+            itemCount: compras.length + 1 + referencias.length,
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Padding(
@@ -129,7 +132,36 @@ class DetalheProdutoPage extends StatelessWidget {
                   }, style: Theme.of(context).textTheme.titleMedium),
                 );
               }
-              final c = compras[i - 1];
+              if (i <= referencias.length) {
+                final entrada = referencias[i - 1];
+                final a = entrada.key;
+                return PainelVidro(
+                  child: ListTile(
+                    title: Text(
+                      [
+                        if (a.marca.isNotEmpty) a.marca,
+                        if (a.embalagem.isNotEmpty) a.embalagem,
+                        a.unidade,
+                      ].join(' · '),
+                    ),
+                    subtitle: Text(
+                      [
+                        rotuloHistorico(
+                          'Menor preço',
+                          entrada.value.menor,
+                          a.unidade,
+                        ),
+                        rotuloHistorico(
+                          'Último preço',
+                          entrada.value.ultimo,
+                          a.unidade,
+                        ),
+                      ].join('\n'),
+                    ),
+                  ),
+                );
+              }
+              final c = compras[i - referencias.length - 1];
               return PainelVidro(
                 child: Column(
                   children: [
