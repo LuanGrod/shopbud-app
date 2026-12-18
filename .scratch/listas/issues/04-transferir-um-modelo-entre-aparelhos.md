@@ -1,6 +1,6 @@
 # L04 · Transferir um modelo entre aparelhos
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [L02](02-vincular-produtos-do-catalogo.md)
 
@@ -12,11 +12,11 @@ Como pessoa que faz compras, quero levar meu modelo a outro aparelho mantendo as
 
 ## Escopo e aceite
 
-- [ ] Exportar localmente nome, posições, produtos e corredores vazios. Importar com prévia, escolha de nome e confirmação de correspondências. Excluir preços, quantidades e histórico do arquivo.
+- [x] Exportar localmente nome, posições, produtos e corredores vazios. Importar com prévia, escolha de nome e confirmação de correspondências. Excluir preços, quantidades e histórico do arquivo.
 
-- [ ] Proteger catálogo e listas na importação. Rejeitar arquivo inválido por inteiro e preservar listas com nome igual.
+- [x] Proteger catálogo e listas na importação. Rejeitar arquivo inválido por inteiro e preservar listas com nome igual.
 
-- [ ] Aplicar na importação a mesma sugestão por nome normalizado do cadastro manual, preservando a decisão de usar um produto existente ou manter outro distinto.
+- [x] Aplicar na importação a mesma sugestão por nome normalizado do cadastro manual, preservando a decisão de usar um produto existente ou manter outro distinto.
 
 ## Como verificar
 
@@ -29,3 +29,9 @@ Como pessoa que faz compras, quero levar meu modelo a outro aparelho mantendo as
 ## Referências
 
 [Especificação](../spec.md#l04) · [ADR 0004](../../../docs/adr/0004-identidade-compartilhada-e-intercambio.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `9d865de`. A revisão de aceite identificou divergência entre a ordem alfabética da prévia e a tela de produtos. A auditoria de qualidade encontrou risco de estouro de posição SQLite ao editar modelos com posições extremas e a possibilidade de construir modelos inconsistentes fora do leitor de arquivos. O commit `05b070c` corrigiu esses pontos, compartilhou a inserção do catálogo e cobriu os casos de regressão.
+
+No notebook passaram os 20 testes da suíte, incluindo importação cancelada, arquivo inválido, escolha de correspondência e rollback em conflito no último corredor. A análise, a formatação e a compilação do APK Android arm64 passaram. O seletor nativo no S24 em modo avião será validado pelo dono no A06.
