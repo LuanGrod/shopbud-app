@@ -1,6 +1,6 @@
 # 0003 · Dinheiro, quantidade e apresentação
 
-**Status** — Proposta técnica, políticas em aberto.
+**Status** — Representação implementada em C02/C03; políticas Q2, Q3, Q4 e Q5 confirmadas.
 
 ## Contexto
 
@@ -10,7 +10,7 @@ Há preços por unidade e totais digitados para peso, volume ou embalagem. Fraç
 
 Ponto flutuante binário simplifica a entrada mas dificulta reproduzir centavos. Decimal exato ou inteiros escalados preservam o valor digitado.
 
-Propor centavos para dinheiro e escala explícita para medidas. Guardar modo de entrada e base do preço. Calcular a referência por kg ou L com precisão suficiente antes da formatação. Converter g/kg e ml/L somente dentro da dimensão. Unidade personalizada sem equivalência declarada compara apenas consigo mesma.
+O carrinho persiste dinheiro em centavos e quantidades em milésimos da unidade selecionada. Multiplicações e somas usam inteiros de precisão arbitrária em memória. Guardar modo de entrada e base do preço. Calcular a referência por kg ou L com precisão suficiente antes da formatação. Converter g/kg e ml/L somente dentro da dimensão. Unidade personalizada sem equivalência declarada compara apenas consigo mesma.
 
 ## Consequências, riscos e verificação
 
