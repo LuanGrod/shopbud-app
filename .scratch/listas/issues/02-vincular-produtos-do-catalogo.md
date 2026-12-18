@@ -1,6 +1,6 @@
 # L02 · Vincular produtos do catálogo
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [L01](01-criar-a-lista-e-ordenar-corredores.md)
 
@@ -12,9 +12,9 @@ Como pessoa que faz compras, quero organizar os produtos de cada corredor sem pe
 
 ## Escopo e aceite
 
-- [ ] Cadastrar produto automaticamente ou escolher uma correspondência. Preservar grafia e identidade. Normalizar caixa, acentos, hífen, espaços repetidos e espaço número/unidade em todas as entradas.
+- [x] Cadastrar produto automaticamente ou escolher uma correspondência. Preservar grafia e identidade. Normalizar caixa, acentos, hífen, espaços repetidos e espaço número/unidade em todas as entradas.
 
-- [ ] A segunda tela apresenta produtos alfabeticamente. Mover produto altera seu vínculo. Remover do modelo desfaz só o vínculo local.
+- [x] A segunda tela apresenta produtos alfabeticamente. Mover produto altera seu vínculo. Remover do modelo desfaz só o vínculo local.
 
 ## Como verificar
 
@@ -25,3 +25,7 @@ Como pessoa que faz compras, quero organizar os produtos de cada corredor sem pe
 ## Referências
 
 [Especificação](../spec.md#l02) · [ADR 0004](../../../docs/adr/0004-identidade-compartilhada-e-intercambio.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `34deb19` e correções pós-auditoria em `44ae80d`. O aceite e a qualidade foram revisados separadamente. A revisão corrigiu unidades por extenso, identificação acessível de homônimos e indicação de vínculo existente. Dez testes passaram, incluindo migração com preservação de identidades, reabertura e rollback de vínculo inválido. Formatação e análise estática aprovadas no notebook. Validação física concentrada no A06.
