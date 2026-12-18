@@ -75,16 +75,13 @@ extension ConsultaProdutos on ListasStore {
           itens: <ItemDeCaixa>[],
         ),
       );
-      final soma = r['subtotal_centavos'] as String?;
-      entrada.itens.add((
-        etapa: (
+      entrada.itens.add(
+        _itemHistorico(r, (
           id: r['corredor_id'] as int,
           posicao: r['ordem'] as int,
           nome: r['corredor'] as String,
-        ),
-        linha: _lerLinha(r),
-        subtotal: soma == null ? null : BigInt.parse(soma),
-      ));
+        )),
+      );
     }
     return compras.values.toList();
   }

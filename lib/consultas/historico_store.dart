@@ -8,6 +8,15 @@ typedef CorredorHistorico = ({
 });
 
 extension HistoricoLocal on ListasStore {
+  ItemDeCaixa _itemHistorico(Row r, EtapaCompra etapa) {
+    final centavos = r['subtotal_centavos'] as String?;
+    return (
+      etapa: etapa,
+      linha: _lerLinha(r),
+      subtotal: centavos == null ? null : BigInt.parse(centavos),
+    );
+  }
+
   List<RegistroDeCompra> comprasFinalizadas() => [
     for (final r in _db.select(
       "SELECT * FROM compras WHERE estado='finalizada' ORDER BY confirmado_em DESC, id DESC",
@@ -22,12 +31,7 @@ extension HistoricoLocal on ListasStore {
     final itens = {for (final etapa in etapas) etapa.id: <ItemDeCaixa>[]};
     for (final r in _linhasNoPercurso(compra)) {
       final id = r['corredor_id'] as int;
-      final valor = r['subtotal_centavos'] as String?;
-      itens[id]!.add((
-        etapa: porId[id]!,
-        linha: _lerLinha(r),
-        subtotal: valor == null ? null : BigInt.parse(valor),
-      ));
+      itens[id]!.add(_itemHistorico(r, porId[id]!));
     }
     return [
       for (final e in etapas)
