@@ -4,7 +4,7 @@ Cada entrada identifica a regra confirmada ou a proposta que aguarda decisão. O
 
 ## Q1 · O que significa último ano?
 
-Preferir ano civil anterior e identificar o intervalo com datas. Em 18/12/2026 comparar 01/01–31/12/2025 com a alternativa móvel de 12 meses. Muda o total e os pontos de fronteira.
+**Confirmado pelo dono do produto.** Usar o ano civil anterior completo. Em dezembro de 2026, o filtro abrange de 01/01/2025 a 31/12/2025, inclusive. Identificar o intervalo na tela.
 
 Tickets afetados — P03.
 

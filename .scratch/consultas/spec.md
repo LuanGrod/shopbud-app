@@ -42,7 +42,7 @@ Separar Produtos das consultas de Dashboard e Histórico. A busca abre o detalhe
 
 ### História 3 · Ver gastos por período
 
-- Exibir total e gráfico de linha. Filtro único de período: mês atual, últimos 30 dias, três meses, seis meses, ano atual, último ano, completo e personalizado inclusivo. Considerar uma vez cada valor final confirmado pela data.
+- Exibir total e gráfico de linha. Filtro único de período: mês atual, últimos 30 dias, três meses, seis meses, ano atual, ano civil anterior completo, período completo e personalizado inclusivo. Considerar uma vez cada valor final confirmado pela data.
 
 ## Dados e transições
 

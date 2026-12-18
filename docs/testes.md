@@ -160,7 +160,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-p03-01"></a>
 
-**T-P03-01.** Com compras de R$ 10 e R$ 20 nas datas-limite e uma externa, filtrar intervalo inclusivo e obter R$ 30. Soma dos pontos deve dar R$ 30. Testar os oito períodos, intervalo vazio a R$ 0 e início posterior ao fim com correção.
+**T-P03-01.** Com referência em dezembro de 2026, o filtro de ano anterior inclui todas as compras entre 01/01 e 31/12/2025 e exclui 2026. Com compras de R$ 10 e R$ 20 nas datas-limite e uma externa, filtrar intervalo inclusivo e obter R$ 30. Soma dos pontos deve dar R$ 30. Testar os oito períodos, intervalo vazio a R$ 0 e início posterior ao fim com correção.
 
 ### A01 · Conhecer o app e ajustar aparência
 

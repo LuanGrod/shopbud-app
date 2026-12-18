@@ -1,10 +1,10 @@
 # P03 · Ver gastos por período
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [H01](../../caixa/issues/01-confirmar-no-caixa-uma-unica-vez.md)
 
-Decisão humana antes de concluir — Q1. Prosseguir nos critérios independentes.
+As decisões de produto necessárias estão confirmadas.
 
 ## Objetivo e contexto
 
@@ -12,7 +12,7 @@ Como pessoa que faz compras, quero acompanhar a evolução dos gastos em um inte
 
 ## Escopo e aceite
 
-- [ ] Exibir total e gráfico de linha. Filtro único de período: mês atual, últimos 30 dias, três meses, seis meses, ano atual, último ano, completo e personalizado inclusivo. Considerar uma vez cada valor final confirmado pela data.
+- [ ] Exibir total e gráfico de linha. Filtro único de período: mês atual, últimos 30 dias, três meses, seis meses, ano atual, ano civil anterior completo, período completo e personalizado inclusivo. Considerar uma vez cada valor final confirmado pela data.
 
 ## Como verificar
 
