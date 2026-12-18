@@ -20,11 +20,7 @@ extension HistoricoLocal on ListasStore {
     final etapas = percursoDaCompra(compra);
     final porId = {for (final etapa in etapas) etapa.id: etapa};
     final itens = {for (final etapa in etapas) etapa.id: <ItemDeCaixa>[]};
-    for (final r in _db.select(
-      '''SELECT l.* FROM linhas_compra l JOIN percurso_compra p ON p.id=l.corredor_id
-             WHERE p.compra_id=? ORDER BY p.posicao,l.posicao''',
-      [compra],
-    )) {
+    for (final r in _linhasNoPercurso(compra)) {
       final id = r['corredor_id'] as int;
       final valor = r['subtotal_centavos'] as String?;
       itens[id]!.add((

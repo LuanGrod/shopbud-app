@@ -53,6 +53,12 @@ class RevisaoCaixa {
 }
 
 extension CaixaLocal on ListasStore {
+  ResultSet _linhasNoPercurso(int compra) => _db.select(
+    """SELECT l.* FROM linhas_compra l JOIN percurso_compra p ON p.id=l.corredor_id
+       WHERE p.compra_id=? ORDER BY p.posicao,l.posicao""",
+    [compra],
+  );
+
   RevisaoCaixa? revisarCaixa(int compra) =>
       _transacao(() => _revisaoNaTransacao(compra), leitura: true);
 
@@ -62,13 +68,7 @@ extension CaixaLocal on ListasStore {
     final etapas = percursoDaCompra(compra);
     final itens = <ItemDeCaixa>[];
     final porId = {for (final etapa in etapas) etapa.id: etapa};
-    for (final row in _db.select(
-      """
-      SELECT l.* FROM linhas_compra l JOIN percurso_compra p ON p.id=l.corredor_id
-      WHERE p.compra_id=? ORDER BY p.posicao,l.posicao
-      """,
-      [compra],
-    )) {
+    for (final row in _linhasNoPercurso(compra)) {
       final linha = _lerLinha(row);
       final etapa = porId[row['corredor_id']]!;
       itens.add((

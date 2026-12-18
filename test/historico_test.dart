@@ -84,7 +84,7 @@ void main() {
       // Preparar duas datas distintas e uma correção posterior do catálogo.
       final fixture = sqlite3.open(path);
       fixture.execute('UPDATE compras SET confirmado_em=? WHERE id=?', [
-        DateTime(2026, 2, 1, 10).millisecondsSinceEpoch,
+        DateTime(2026, 2, 3, 10).millisecondsSinceEpoch,
         antiga,
       ]);
       fixture.execute('UPDATE compras SET confirmado_em=? WHERE id=?', [
@@ -105,21 +105,29 @@ void main() {
       await tester.tap(find.text('Histórico de compras'));
       await tester.pumpAndSettle();
       expect(
-        tester.getCenter(find.text('Assaí')).dy,
-        lessThan(tester.getCenter(find.text('Alabarce')).dy),
+        tester.getCenter(find.text('Alabarce')).dy,
+        lessThan(tester.getCenter(find.text('Assaí')).dy),
       );
       await tester.tap(find.text('Alabarce'));
       await tester.pumpAndSettle();
-      expect(find.text('01/02/2026 às 10:00'), findsOneWidget);
+      expect(find.text('03/02/2026 às 10:00'), findsOneWidget);
       expect(find.text('Valor pago · R\$ 19,00'), findsOneWidget);
       expect(find.text('Soma dos itens · R\$ 20,00'), findsOneWidget);
       expect(find.text('Subtotal · R\$ 20,00'), findsOneWidget);
       expect(find.text('Subtotal · R\$ 0,00'), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('Massas')).dy,
+        lessThan(tester.getCenter(find.text('Padaria')).dy),
+      );
       await tester.tap(find.text('Massas'));
       await tester.pumpAndSettle();
       expect(find.text('Parafuso'), findsNWidgets(2));
       expect(find.text('Marca · Renata'), findsOneWidget);
       expect(find.text('Marca · Dona Benta'), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('Marca · Renata')).dy,
+        lessThan(tester.getCenter(find.text('Marca · Dona Benta')).dy),
+      );
       expect(find.text('Embalagem · 500 g'), findsNWidgets(2));
       expect(find.text('Quantidade · 1 un'), findsNWidgets(2));
       expect(find.text('Preço por un · R\$ 10,00'), findsNWidgets(2));
