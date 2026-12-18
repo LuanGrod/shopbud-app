@@ -40,6 +40,11 @@ class _MainAppState extends State<MainApp> {
       final store = snapshot.data;
       if (store == null) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          darkTheme: temaShopbud(Brightness.dark),
           theme: temaShopbud(Brightness.light),
           home: Scaffold(
             body: Center(
@@ -57,7 +62,7 @@ class _MainAppState extends State<MainApp> {
         );
       }
       return ListenableBuilder(
-        listenable: store,
+        listenable: store.preferencias,
         builder: (context, _) => MaterialApp(
           title: 'Shopbud',
           debugShowCheckedModeBanner: false,

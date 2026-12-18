@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import 'listas_store.dart';
+import '../aparencia/tema.dart';
 import 'modelo_arquivo.dart';
 import 'nome_produto.dart';
 
@@ -158,50 +159,60 @@ class _PreviaModeloState extends State<PreviaModelo> {
   Widget build(BuildContext context) {
     final modelo = widget.modelo;
     return Scaffold(
-      appBar: AppBar(title: const Text('Prévia da importação')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: nome,
-            decoration: const InputDecoration(
-              labelText: 'Nome da nova loja ou filial',
-            ),
-          ),
-          Text(
-            '${modelo.corredores.length} corredores · ${modelo.produtos.length} produtos',
-          ),
-          for (final c in modelo.corredores)
-            ListTile(title: Text(c.nome), subtitle: Text(_resumo(c))),
-          for (final (ref, op) in opcoes.indexed)
-            if (op.length > 1)
-              DropdownButtonFormField<EscolhaProduto>(
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Produto ${ref + 1} · ${modelo.produtos[ref]}',
-                ),
-                hint: const Text('Escolher correspondência'),
-                items: [
-                  for (final entrada in op.entries)
-                    DropdownMenuItem(
-                      value: entrada.key,
-                      child: Text(entrada.value),
-                    ),
-                ],
-                onChanged: (valor) {
-                  if (valor != null) setState(() => escolhas[ref] = valor);
-                },
+      appBar: AppBar(
+        flexibleSpace: const CabecalhoVidro(),
+        title: const Text('Prévia da importação'),
+      ),
+      body: FundoVidro(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: nome,
+              decoration: const InputDecoration(
+                labelText: 'Nome da nova loja ou filial',
               ),
-          if (erro != null) Semantics(liveRegion: true, child: Text(erro!)),
-          FilledButton(
-            onPressed: confirmar,
-            child: const Text('Confirmar importação'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-        ],
+            ),
+            Text(
+              '${modelo.corredores.length} corredores · ${modelo.produtos.length} produtos',
+            ),
+            for (final c in modelo.corredores)
+              PainelVidro(
+                child: ListTile(
+                  title: Text(c.nome),
+                  subtitle: Text(_resumo(c)),
+                ),
+              ),
+            for (final (ref, op) in opcoes.indexed)
+              if (op.length > 1)
+                DropdownButtonFormField<EscolhaProduto>(
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Produto ${ref + 1} · ${modelo.produtos[ref]}',
+                  ),
+                  hint: const Text('Escolher correspondência'),
+                  items: [
+                    for (final entrada in op.entries)
+                      DropdownMenuItem(
+                        value: entrada.key,
+                        child: Text(entrada.value),
+                      ),
+                  ],
+                  onChanged: (valor) {
+                    if (valor != null) setState(() => escolhas[ref] = valor);
+                  },
+                ),
+            if (erro != null) Semantics(liveRegion: true, child: Text(erro!)),
+            FilledButton(
+              onPressed: confirmar,
+              child: const Text('Confirmar importação'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        ),
       ),
     );
   }

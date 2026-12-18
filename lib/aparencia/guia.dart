@@ -51,45 +51,49 @@ class _GuiaState extends State<Guia> {
       ),
       body: FundoVidro(
         child: SafeArea(
-          child: ListView(
+          child: SingleChildScrollView(
+            key: ValueKey(passo),
             padding: const EdgeInsets.only(top: 14, bottom: 24),
-            children: [
-              Capa(
-                titulo: titulo,
-                detalhe: 'Passo ${passo + 1} de ${_passos.length}',
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 26,
-                  vertical: 18,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Capa(
+                  titulo: titulo,
+                  detalhe: 'Passo ${passo + 1} de ${_passos.length}',
                 ),
-                child: Text(
-                  descricao,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(height: 1.35),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 18,
+                  ),
+                  child: Text(
+                    descricao,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(height: 1.35),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    if (passo > 0)
-                      OutlinedButton(
-                        onPressed: () => setState(() => passo--),
-                        child: const Text('Anterior'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      if (passo > 0)
+                        OutlinedButton(
+                          onPressed: () => setState(() => passo--),
+                          child: const Text('Anterior'),
+                        ),
+                      FilledButton(
+                        onPressed: ultimo
+                            ? widget.concluir
+                            : () => setState(() => passo++),
+                        child: Text(ultimo ? 'Concluir' : 'Próximo'),
                       ),
-                    FilledButton(
-                      onPressed: ultimo
-                          ? widget.concluir
-                          : () => setState(() => passo++),
-                      child: Text(ultimo ? 'Concluir' : 'Próximo'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

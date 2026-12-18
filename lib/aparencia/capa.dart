@@ -7,62 +7,66 @@ class Capa extends StatelessWidget {
   const Capa({super.key, required this.titulo, required this.detalhe});
   final String titulo, detalhe;
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      gradient: const LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: [Color(0xff124935), Color(0xff226749), Color(0xff62b988)],
+  Widget build(BuildContext context) {
+    final ampliado = MediaQuery.textScalerOf(context).scale(16) > 23;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [Color(0xff124935), Color(0xff226749), Color(0xff62b988)],
+        ),
       ),
-    ),
-    child: Stack(
-      children: [
-        const Positioned.fill(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: FractionallySizedBox(
-              widthFactor: .40,
-              heightFactor: 1,
-              child: CustomPaint(painter: _Citrus()),
+      child: Stack(
+        children: [
+          if (!ampliado)
+            const Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FractionallySizedBox(
+                  widthFactor: .40,
+                  heightFactor: 1,
+                  child: CustomPaint(painter: _Citrus()),
+                ),
+              ),
+            ),
+          FractionallySizedBox(
+            widthFactor: ampliado ? 1 : .62,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 34,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    detalhe,
+                    style: const TextStyle(
+                      color: Color(0xfff3fff7),
+                      fontSize: 15,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        FractionallySizedBox(
-          widthFactor: .62,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  titulo,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 34,
-                    height: 1.05,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.5,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  detalhe,
-                  style: const TextStyle(
-                    color: Color(0xfff3fff7),
-                    fontSize: 15,
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 // Ilustração original de citrinos. As elipses atravessam o plano da fruta

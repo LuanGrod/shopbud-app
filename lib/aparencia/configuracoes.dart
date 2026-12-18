@@ -16,7 +16,7 @@ class Configuracoes extends StatelessWidget {
     ),
     body: FundoVidro(
       child: ListenableBuilder(
-        listenable: store,
+        listenable: store.preferencias,
         builder: (context, _) {
           final atual = store.tema;
           return ListView(

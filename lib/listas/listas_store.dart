@@ -59,6 +59,13 @@ class ListasStore extends ChangeNotifier {
           db.userVersion = 4;
         }
       });
+      final prefs = db
+          .select('SELECT tema,tutorial_visto FROM preferencias WHERE id=1')
+          .single;
+      store._preferencias.value = (
+        tema: TemaApp.values.byName(prefs['tema'] as String),
+        tutorialVisto: prefs['tutorial_visto'] == 1,
+      );
       return store;
     } catch (_) {
       store.dispose();
@@ -66,21 +73,24 @@ class ListasStore extends ChangeNotifier {
     }
   }
 
-  TemaApp get tema => TemaApp.values.byName(
-    _db.select('SELECT tema FROM preferencias WHERE id=1').single['tema']
-        as String,
-  );
-  bool get tutorialVisto =>
-      _db
-          .select('SELECT tutorial_visto FROM preferencias WHERE id=1')
-          .single['tutorial_visto'] ==
-      1;
-  void alterarTema(TemaApp tema) => _alterar(
-    () => _db.execute('UPDATE preferencias SET tema=? WHERE id=1', [tema.name]),
-  );
-  void concluirTutorial() => _alterar(
-    () => _db.execute('UPDATE preferencias SET tutorial_visto=1 WHERE id=1'),
-  );
+  final _preferencias = ValueNotifier((
+    tema: TemaApp.sistema,
+    tutorialVisto: false,
+  ));
+  ValueListenable<({TemaApp tema, bool tutorialVisto})> get preferencias =>
+      _preferencias;
+  TemaApp get tema => _preferencias.value.tema;
+  bool get tutorialVisto => _preferencias.value.tutorialVisto;
+
+  void alterarTema(TemaApp novo) {
+    _db.execute('UPDATE preferencias SET tema=? WHERE id=1', [novo.name]);
+    _preferencias.value = (tema: novo, tutorialVisto: tutorialVisto);
+  }
+
+  void concluirTutorial() {
+    _db.execute('UPDATE preferencias SET tutorial_visto=1 WHERE id=1');
+    _preferencias.value = (tema: tema, tutorialVisto: true);
+  }
 
   void _transacao(void Function() executar) {
     _db.execute('BEGIN IMMEDIATE');
@@ -215,6 +225,7 @@ class ListasStore extends ChangeNotifier {
 
   @override
   void dispose() {
+    _preferencias.dispose();
     _db.close();
     super.dispose();
   }

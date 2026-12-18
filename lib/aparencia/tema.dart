@@ -18,6 +18,7 @@ ThemeData temaShopbud(Brightness brilho) {
       );
   return ThemeData(
     colorScheme: cores,
+    focusColor: cores.secondary.withValues(alpha: .22),
     scaffoldBackgroundColor: fundo,
     appBarTheme: AppBarThemeData(
       backgroundColor: fundo,

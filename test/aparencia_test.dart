@@ -76,11 +76,48 @@ void main() {
     await t.pumpAndSettle();
     for (var i = 1; i <= 5; i++) {
       final botao = find.text(i == 5 ? 'Concluir' : 'Próximo');
-      await t.ensureVisible(botao);
+      expect(find.text('Passo $i de 5'), findsOneWidget);
+      await Scrollable.ensureVisible(t.element(botao), alignment: .5);
+      await t.pumpAndSettle();
       await t.tap(botao);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
     }
     expect(find.text('Minhas listas'), findsOneWidget);
   });
+  testWidgets(
+    'Listas e produtos acompanham o brilho do sistema e as cores escolhidas',
+    (t) async {
+      final store = ListasStore.abrir(':memory:')
+        ..concluirTutorial()
+        ..criarLista('Feira');
+      final lista = store.listas().single.id;
+      store.adicionarCorredor(lista, 'Frutas');
+      store.criarProdutoNoCorredor(
+        store.corredores(lista).single.id,
+        'Laranja',
+      );
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      await t.pumpWidget(MainApp(abrir: () async => store));
+      await t.pumpAndSettle();
+      Color fundo(String texto) =>
+          Theme.of(t.element(find.text(texto))).colorScheme.surface;
+      expect(fundo('Minhas listas'), const Color(0xff10281f));
+      await t.tap(find.text('Feira'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Frutas'));
+      await t.pumpAndSettle();
+      expect(fundo('Laranja'), const Color(0xff10281f));
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await t.pumpAndSettle();
+      expect(fundo('Laranja'), const Color(0xffedfaf1));
+      store.alterarTema(TemaApp.escuro);
+      await t.pumpAndSettle();
+      expect(fundo('Laranja'), const Color(0xff10281f));
+      store.alterarTema(TemaApp.claro);
+      await t.pumpAndSettle();
+      expect(fundo('Laranja'), const Color(0xffedfaf1));
+    },
+  );
 }
