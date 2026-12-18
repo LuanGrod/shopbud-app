@@ -24,6 +24,8 @@ Executar com o dono do S24 uma única rodada física. Incluir a criação, renom
 
 - Com o dono operando o seletor de arquivos do Android, exportar um modelo local e reimportá-lo sem rede. Conferir nome, corredores vazios e posições, escolher uma correspondência e cancelar uma segunda prévia. [T-L04-01](../../../docs/testes.md#t-l04-01) · [T-L04-03](../../../docs/testes.md#t-l04-03)
 
+- Na compra ativa visitar um corredor vazio, encerrar o processo do Shopbud, abrir novamente e retomar nesse corredor. [T-C01-02](../../../docs/testes.md#t-c01-02)
+
 - Instalar em modo avião a partir do pacote disponível, criar modelo, usar voz/OCR, comprar, retomar, finalizar e consultar. Repetir com permissões recusadas. Atualizar sobre base anterior de teste com compra ativa e histórico. Conferir o mesmo corredor, modelos e valores após reinício. [T-A06-01](../../../docs/testes.md#t-a06-01)
 
 - Em instalação limpa sem conectividade nem sessão de usuário, percorrer criação, confirmação e consultas. Conferir o resultado após reiniciar ainda em modo avião. [T-A06-02](../../../docs/testes.md#t-a06-02)

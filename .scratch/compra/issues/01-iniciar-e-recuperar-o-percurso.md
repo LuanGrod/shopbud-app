@@ -1,6 +1,6 @@
 # C01 · Iniciar e recuperar o percurso
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [L02](../../listas/issues/02-vincular-produtos-do-catalogo.md)
 
@@ -12,11 +12,11 @@ Como pessoa que faz compras, quero retomar uma única compra no ponto onde parei
 
 ## Escopo e aceite
 
-- [ ] Só iniciar a partir de uma lista. Copiar nome, corredores e produtos com quantidade zero e preço ausente. Garantir exclusividade mesmo com dois pedidos.
+- [x] Só iniciar a partir de uma lista. Copiar nome, corredores e produtos com quantidade zero e preço ausente. Garantir exclusividade mesmo com dois pedidos.
 
-- [ ] Um corredor por tela com anterior, seletor central e próximo. Passar por vazios e pendências. Salvar cada alteração e o corredor. Home permite continuar ou descartar com confirmação.
+- [x] Um corredor por tela com anterior, seletor central e próximo. Passar por vazios e pendências. Salvar cada alteração e o corredor. Home permite continuar ou descartar com confirmação.
 
-- [ ] Se já existe compra ativa, oferecer retomada ou descarte confirmado antes de começar outra.
+- [x] Se já existe compra ativa, oferecer retomada ou descarte confirmado antes de começar outra.
 
 ## Como verificar
 
@@ -29,3 +29,9 @@ Como pessoa que faz compras, quero retomar uma única compra no ponto onde parei
 ## Referências
 
 [Especificação](../spec.md#c01) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `7b11864`. A base v5 guarda a filial e o percurso copiados, inclusive corredores vazios e produtos pendentes. O índice de exclusividade e as transações protegem início e substituição. A edição ou exclusão do modelo preserva a sessão ativa.
+
+Na auditoria, a revisão de qualidade identificou o risco de ler cabeçalho e linhas de sessões diferentes durante uma troca concorrente e imprecisões no esquema de teste da base v2. A revisão de aceite pediu exercitar cancelamento e retomada ao iniciar por outra filial, além de confirmar descarte pela home. Correções em `fbe379f`. No notebook, análise, formatação e 26 testes aprovados. Os testes de C01 cobrem reabertura da base, duas conexões, rollback por falha induzida, navegação, retomada e descarte. Encerramento do processo Android será verificado no A06.
