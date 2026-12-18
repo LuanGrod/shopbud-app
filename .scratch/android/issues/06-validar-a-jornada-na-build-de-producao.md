@@ -30,6 +30,8 @@ Executar com o dono do S24 uma única rodada física. Incluir a criação, renom
 
 - Em instalação limpa sem conectividade nem sessão de usuário, percorrer criação, confirmação e consultas. Conferir o resultado após reiniciar ainda em modo avião. [T-A06-02](../../../docs/testes.md#t-a06-02)
 
+- Na compra de ensaio, cadastrar Bandeja (bdj), selecionar a unidade na edição da variação e conferir duas bandejas após reabrir o Shopbud. [T-A02-01](../../../docs/testes.md#t-a02-01)
+
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)
