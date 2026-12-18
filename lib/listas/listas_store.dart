@@ -7,6 +7,7 @@ import 'modelo_arquivo.dart';
 
 part 'catalogo.dart';
 part '../caixa/caixa_store.dart';
+part '../consultas/historico_store.dart';
 part '../caixa/reaproveitamento.dart';
 part '../compra/compra_store.dart';
 part '../compra/variacoes_store.dart';

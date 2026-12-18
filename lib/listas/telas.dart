@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../aparencia/configuracoes.dart';
 import '../compra/compra_page.dart';
+import '../consultas/historico_page.dart';
 import '../aparencia/tema.dart';
 import '../aparencia/capa.dart';
 import 'listas_store.dart';
@@ -23,6 +24,16 @@ class ListasPage extends StatelessWidget {
         style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -1),
       ),
       actions: [
+        IconButton(
+          tooltip: 'Consultas',
+          icon: const Icon(Icons.insights_outlined),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => ConsultasPage(store: store),
+            ),
+          ),
+        ),
         IconButton(
           tooltip: 'Configurações',
           icon: const Icon(Icons.tune_rounded),

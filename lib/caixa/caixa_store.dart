@@ -101,9 +101,12 @@ extension CaixaLocal on ListasStore {
       "SELECT * FROM compras WHERE id=? AND estado='finalizada'",
       [compra],
     ).firstOrNull;
-    if (r == null) return null;
+    return r == null ? null : _lerRegistro(r);
+  }
+
+  RegistroDeCompra _lerRegistro(Row r) {
     return (
-      id: compra,
+      id: r['id'] as int,
       origem: r['origem_copiada'] as int?,
       loja: r['loja'] as String,
       confirmadoEm: DateTime.fromMillisecondsSinceEpoch(
