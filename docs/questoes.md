@@ -1,6 +1,6 @@
 # Questões de produto
 
-As propostas abaixo aguardam o dono do produto. O trabalho independente pode prosseguir. As questões Q7 e Q8 podem ficar para depois da primeira entrega funcional.
+Cada entrada identifica a regra confirmada ou a proposta que aguarda decisão. O nome comercial e o eventual arquivamento de produtos sem uso podem ficar para depois da primeira entrega funcional.
 
 ## Q1 · O que significa último ano?
 
