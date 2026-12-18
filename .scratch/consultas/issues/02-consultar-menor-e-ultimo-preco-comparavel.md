@@ -1,6 +1,6 @@
 # P02 · Consultar menor e último preço comparável
 
-Status: ready-for-agent
+Status: concluído
 
 Blocked by: [P01](01-buscar-e-consultar-o-produto.md), [C03](../../compra/issues/03-conferir-valores-e-precos-ausentes.md)
 
@@ -12,11 +12,11 @@ Como pessoa que faz compras, quero ver o preço de referência sem sair do campo
 
 ## Escopo e aceite
 
-- [ ] No painel de preço mostrar menor com loja e data acima do teclado antes de digitar. No detalhe oferecer também último comparável. Referências vêm de finalizadas. Mostrar diferença ou ausência de histórico sem preencher preço atual.
+- [x] No painel de preço mostrar menor com loja e data acima do teclado antes de digitar. No detalhe oferecer também último comparável. Referências vêm de finalizadas. Mostrar diferença ou ausência de histórico sem preencher preço atual.
 
-- [ ] Respeitar apresentação comparável. Usar a ocorrência mais recente no empate de menor preço. Mostrar “Ainda sem histórico de preço” quando cabível.
+- [x] Respeitar apresentação comparável. Usar a ocorrência mais recente no empate de menor preço. Mostrar “Ainda sem histórico de preço” quando cabível.
 
-- [ ] Exibir o valor final pago separadamente dos preços individuais. Em dados históricos compatíveis com preço ausente, sinalizar “Não informado”, omitir essa linha de recordes e indicar subtotal parcial.
+- [x] Exibir o valor final pago separadamente dos preços individuais. Em dados históricos compatíveis com preço ausente, sinalizar “Não informado”, omitir essa linha de recordes e indicar subtotal parcial.
 
 ## Como verificar
 
@@ -29,3 +29,9 @@ Como pessoa que faz compras, quero ver o preço de referência sem sair do campo
 ## Referências
 
 [Especificação](../spec.md#p02) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0003](../../../docs/adr/0003-dinheiro-quantidade-e-apresentacao.md) · [ADR 0004](../../../docs/adr/0004-identidade-compartilhada-e-intercambio.md) · [Questões de produto](../../../docs/questoes.md)
+
+## Comentários
+
+Implementação em `455424e` e correções pós-auditoria em `f88aa83`. O painel compara valores exatos por apresentação antes de arredondar a exibição. O teste de widget abriu pelo preço, conferiu R$ 0,80 de diferença, subtotal de R$ 14,58 e a posição do texto com teclado simulado. Cancelar preservou o recorde; confirmar outra compra atualizou o detalhe do produto.
+
+As revisões de qualidade e aceite levaram ao tratamento da indisponibilidade de leitura sem bloquear entrada manual, preservação da grafia da marca e da unidade de entrada no grupo sem marca, e detalhamento do valor pago e subtotal parcial em registros incompletos. A suíte de 56 testes, análise estática e formatação passaram no notebook. O roteiro no aparelho está em A06.

@@ -42,6 +42,8 @@ Na mesma compra de ensaio, abrir Consultas → Histórico de compras, expandir u
 
 Na mesma compra de ensaio, abrir Produtos e buscar uma marca e a filial. Conferir a contagem das compras com mais de uma variação. Corrigir a grafia do catálogo e ler o nome da época no detalhe. [T-P01-01](../../../docs/testes.md#t-p01-01) · [T-P01-02](../../../docs/testes.md#t-p01-02)
 
+Com o teclado do S24 aberto no preço de um produto já comprado, conferir a referência por apresentação, sua loja, data e diferença. Verificar que o valor anterior fica visível durante a edição. [T-P02-01](../../../docs/testes.md#t-p02-01)
+
 ## Referências
 
 [Especificação](../spec.md#a06) · [ADR 0001](../../../docs/adr/0001-persistencia-local-e-evolucao.md) · [ADR 0002](../../../docs/adr/0002-compra-unica-e-memoria-da-compra.md) · [ADR 0005](../../../docs/adr/0005-recursos-android-sem-rede.md) · [Questões de produto](../../../docs/questoes.md)
