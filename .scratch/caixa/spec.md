@@ -24,7 +24,7 @@ Revisar por corredor, corrigir na própria compra, escolher o destino dos produt
 
 ### História 1 · Confirmar no caixa uma única vez
 
-- Mostrar loja, itens por corredor, pendências, preços ausentes e valor final. Bloquear se não houver variação positiva ou se qualquer variação positiva carecer de preço. Permitir voltar, corrigir ou remover antes do aviso definitivo.
+- Mostrar loja, itens por corredor, pendências, preços ausentes, soma dos itens e valor final pago. Sugerir a soma como pago. Se a pessoa alterar o valor pago, exigir confirmação explícita e preservar a soma. Bloquear se não houver variação positiva ou se qualquer variação positiva carecer de preço. Permitir voltar, corrigir ou remover antes do aviso definitivo.
 
 - Gravar uma única vez, liberar a próxima compra e preservar por padrão modelo e pendentes. Nenhuma edição, exclusão ou desconto no registro confirmado.
 

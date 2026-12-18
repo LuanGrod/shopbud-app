@@ -16,7 +16,7 @@ Tickets afetados — C03, H01, P02.
 
 ## Q3 · Como tratar valor pago diferente da soma?
 
-Propor iniciar o pago pela soma completa e solicitar confirmação explícita de eventual valor diferente. Preservar ambos sem rateio nem campo de desconto. Alternativa: exigir igualdade. Com soma de R$ 20 e pago de R$ 19, decidir o que aceitar antes de fechar o caixa e a série de gastos.
+**Confirmado pelo dono do produto.** Começar pelo total das linhas. Permitir valor pago diferente mediante confirmação explícita. Preservar a soma e os preços individuais e usar o pago no dashboard. Uma soma de R$ 20 com pagamento de R$ 19 gera gasto de R$ 19.
 
 Tickets afetados — H01, H03, P03.
 

@@ -110,7 +110,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-h01-02"></a>
 
-**T-H01-02.** Tocar confirmar duas vezes e interromper/reabrir no retorno. Ver um registro e um gasto. Simular falha de gravação antes do sucesso e retomar a revisão inteira.
+**T-H01-02.** Com soma de R$ 20 e pago corrigido e confirmado em R$ 19, preservar os dois valores e computar R$ 19 uma única vez no gasto. Tocar confirmar duas vezes e interromper/reabrir no retorno. Ver um registro e um gasto. Simular falha de gravação antes do sucesso e retomar a revisão inteira.
 
 <a id="t-h01-03"></a>
 

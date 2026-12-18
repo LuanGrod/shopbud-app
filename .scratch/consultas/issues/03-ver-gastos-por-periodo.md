@@ -4,7 +4,7 @@ Status: needs-info
 
 Blocked by: [H01](../../caixa/issues/01-confirmar-no-caixa-uma-unica-vez.md)
 
-Decisão humana antes de concluir — Q1, Q3. Prosseguir nos critérios independentes.
+Decisão humana antes de concluir — Q1. Prosseguir nos critérios independentes.
 
 ## Objetivo e contexto
 

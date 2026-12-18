@@ -15,4 +15,4 @@ Uma pessoa prepara um percurso por filial, faz compras nesse percurso e consulta
 | Embalagem | Apresentação de uma unidade à venda, como pacote de 500 g. Duas unidades desse pacote dão quantidade dois. |
 | Registro histórico | Compra confirmada com os dados da época. A loja continua identificada mesmo se a lista de origem for excluída. |
 | Subtotal | Valor de uma linha, ou soma das linhas de um corredor quando a tela indica “subtotal do corredor”. |
-| Valor pago | Valor final confirmado no caixa, usado para consultar gastos por data. A política para divergências com a soma das linhas está em aberto. |
+| Valor pago | Valor final confirmado no caixa, usado para consultar gastos por data. Pode diferir da soma das linhas mediante confirmação explícita. |

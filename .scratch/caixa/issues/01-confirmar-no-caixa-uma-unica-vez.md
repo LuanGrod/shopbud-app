@@ -1,10 +1,10 @@
 # H01 · Confirmar no caixa uma única vez
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [C03](../../compra/issues/03-conferir-valores-e-precos-ausentes.md)
 
-Decisão humana antes de concluir — Q3. Q9 confirmada: bloquear a confirmação quando todas as quantidades forem zero. Prosseguir nos critérios independentes.
+As decisões de produto necessárias estão confirmadas. Q9 confirmada: bloquear a confirmação quando todas as quantidades forem zero.
 
 ## Objetivo e contexto
 

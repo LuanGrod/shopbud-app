@@ -1,10 +1,10 @@
 # H03 · Consultar uma compra como ocorreu
 
-Status: needs-info
+Status: ready-for-agent
 
 Blocked by: [H01](01-confirmar-no-caixa-uma-unica-vez.md)
 
-Decisão humana antes de concluir — Q3. Prosseguir nos critérios independentes.
+As decisões de produto necessárias estão confirmadas.
 
 ## Objetivo e contexto
 
