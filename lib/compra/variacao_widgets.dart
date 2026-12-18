@@ -157,7 +157,9 @@ class VariacaoTile extends StatelessWidget {
                 if (linha.embalagem.isNotEmpty) linha.embalagem,
                 if (linha.quantidadeMilesimos == 0) 'Pendente',
                 if (linha.precoCentavos == null)
-                  'Não informado'
+                  linha.zeroAConfirmar
+                      ? 'Não informado · confirme o preço zero'
+                      : 'Não informado'
                 else
                   switch (linha.modo) {
                     ModoPreco.total =>
@@ -231,7 +233,9 @@ class _DetalhesState extends State<_Detalhes> {
       unidade = widget.linha?.unidade ?? 'un',
       observacao = widget.linha?.observacao ?? '',
       qtd = exibirDecimal(widget.linha?.quantidadeMilesimos ?? 1000, 3),
-      preco = widget.linha?.precoCentavos == null
+      preco = widget.linha?.zeroAConfirmar == true
+          ? '0,00'
+          : widget.linha?.precoCentavos == null
           ? ''
           : exibirDecimal(widget.linha!.precoCentavos!, 2, fixo: true);
   Produto? escolhido;
@@ -293,14 +297,20 @@ class _DetalhesState extends State<_Detalhes> {
     Navigator.pop(context);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    List<Produto> sugestoes = [];
-    final falhaNaConsulta = _gravar(() {
+  List<Produto> sugestoes = [];
+  String? falhaNaConsulta;
+
+  void consultarNome() {
+    sugestoes = [];
+    falhaNaConsulta = _gravar(() {
       if (novo && nome.trim().isNotEmpty) {
         sugestoes = widget.store.correspondencias(nome);
       }
     });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -327,6 +337,7 @@ class _DetalhesState extends State<_Detalhes> {
                         (v ?? '').trim().isEmpty ? 'Informe o produto.' : null,
                     onChanged: (v) => setState(() {
                       nome = v;
+                      consultarNome();
                       escolhido = null;
                       distinto = false;
                       erro = null;
@@ -334,7 +345,7 @@ class _DetalhesState extends State<_Detalhes> {
                   ),
                 if (falhaNaConsulta != null)
                   TextButton(
-                    onPressed: () => setState(() {}),
+                    onPressed: () => setState(consultarNome),
                     child: const Text(
                       'Falha ao consultar o catálogo. Tentar novamente',
                     ),

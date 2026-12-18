@@ -128,11 +128,12 @@ extension VariacoesLocais on ListasStore {
       linha = _db.lastInsertRowId;
     }
     _db.execute(
-      'UPDATE linhas_compra SET quantidade_milesimos=?,preco_centavos=?,modo_preco=?,unidade=?,marca=?,embalagem=?,observacao=? WHERE corredor_id=? AND id=?',
+      'UPDATE linhas_compra SET quantidade_milesimos=?,preco_centavos=?,modo_preco=?,zero_confirmado=?,unidade=?,marca=?,embalagem=?,observacao=? WHERE corredor_id=? AND id=?',
       [
         dados.quantidadeMilesimos,
         dados.precoCentavos,
         modo.name,
+        dados.precoCentavos == 0 && zeroConfirmado ? 1 : 0,
         dados.unidade.trim(),
         dados.marca.trim(),
         dados.embalagem.trim(),

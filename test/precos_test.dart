@@ -81,10 +81,34 @@ void main() {
     db.execute(
       "CREATE TABLE unidades(id INTEGER PRIMARY KEY, nome TEXT NOT NULL CHECK(trim(nome) <> ''), sigla TEXT NOT NULL UNIQUE CHECK(trim(sigla) <> '')); INSERT INTO unidades VALUES(1,'Grama','g'); PRAGMA user_version=8",
     );
+    db.execute(
+      "INSERT INTO linhas_compra(corredor_id,produto_id,nome,posicao,quantidade_milesimos,preco_centavos) VALUES(8,4,'Brinde',3,1000,0)",
+    );
     db.close();
     final store = ListasStore.abrir(path);
     expect(store.lerCompraAtual(1)!.total.centavos, BigInt.from(6495));
-    final antiga = store.linhasDoCorredor(8).single;
+    final herdado = store.lerCompraAtual(1)!.ausentes.single.linha;
+    expect(herdado.zeroAConfirmar, isTrue);
+    expect(
+      () => store.salvarVariacao(
+        1,
+        8,
+        dados(1000, 0),
+        nome: herdado.nome,
+        linha: herdado.id,
+      ),
+      throwsA(isA<CondicaoDaCompra>()),
+    );
+    store.salvarVariacao(
+      1,
+      8,
+      dados(1000, 0),
+      nome: herdado.nome,
+      linha: herdado.id,
+      zeroConfirmado: true,
+    );
+    expect(store.lerCompraAtual(1)!.ausentes, isEmpty);
+    final antiga = store.linhasDoCorredor(8).first;
     expect(antiga.modo, ModoPreco.unitario);
     store.salvarVariacao(
       1,
@@ -99,7 +123,7 @@ void main() {
     final novo = ListasStore.abrir(path);
     addTearDown(novo.dispose);
     expect(novo.lerCompraAtual(1)!.total.centavos, BigInt.from(2835));
-    expect(novo.linhasDoCorredor(8).single.modo, ModoPreco.total);
+    expect(novo.linhasDoCorredor(8).first.modo, ModoPreco.total);
   });
 
   testWidgets(
@@ -164,6 +188,77 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('Total parcial: Aguardando preços'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'Conferência de dois pacotes no fluxo de pendências e correção do peso no modo total',
+    (t) async {
+      final store = ListasStore.abrir(':memory:')
+        ..criarLista('Loja')
+        ..adicionarCorredor(1, 'A')
+        ..adicionarCorredor(1, 'B');
+      addTearDown(store.dispose);
+      final compra = store.iniciarCompra(1),
+          percurso = store.percursoDaCompra(1);
+      store.salvarVariacao(
+        compra,
+        percurso.first.id,
+        dados(2000, null, 'pacote'),
+        nome: 'Café',
+      );
+      store.salvarVariacao(
+        compra,
+        percurso.last.id,
+        dados(1000, null, 'g'),
+        nome: 'Batata',
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: CompraPage(store: store, compra: compra),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> tocar(Finder f) async {
+        await t.ensureVisible(f);
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      Future<void> preencher(String label, String valor) async {
+        final campo = find.widgetWithText(TextFormField, label);
+        await t.ensureVisible(campo);
+        await t.enterText(campo, valor);
+        await t.pumpAndSettle();
+      }
+
+      final salvar = find.widgetWithText(FilledButton, 'Salvar');
+      await tocar(find.text('Sem preço: 2'));
+      expect(find.text('Batata'), findsOneWidget);
+      await tocar(find.text('Café').last);
+      await preencher('Preço unitário (R\$)', '7,29');
+      await tocar(salvar);
+      expect(find.text('Total parcial: R\$ 14,58'), findsOneWidget);
+      await tocar(find.text('Sem preço: 1'));
+      await tocar(find.text('Batata').last);
+      await preencher('Quantidade', '0');
+      await tocar(salvar);
+      expect(find.text('Total: R\$ 14,58'), findsOneWidget);
+      await tocar(find.byTooltip('Corredor anterior'));
+      await tocar(find.byTooltip('Diminuir Café'));
+      await tocar(find.byTooltip('Diminuir Café'));
+      expect(find.text('Total: R\$ 0,00'), findsOneWidget);
+      await tocar(find.byTooltip('Próximo corredor'));
+      await tocar(find.byTooltip('Detalhes de Batata'));
+      await tocar(find.widgetWithText(ChoiceChip, 'Total da linha'));
+      await preencher('Quantidade', '630');
+      await preencher('Preço total (R\$)', '28,35');
+      expect(find.text('Equivalente a R\$ 45,00/kg'), findsOneWidget);
+      await tocar(salvar);
+      await tocar(find.byTooltip('Detalhes de Batata'));
+      await preencher('Quantidade', '700');
+      expect(find.text('Equivalente a R\$ 40,50/kg'), findsOneWidget);
+      await tocar(salvar);
+      expect(find.text('Total: R\$ 28,35'), findsOneWidget);
     },
   );
 }

@@ -27,7 +27,7 @@ class ListasStore extends ChangeNotifier {
     try {
       db.execute('PRAGMA foreign_keys = ON');
       store._transacao(() {
-        if (db.userVersion > 9 || db.userVersion < 0) {
+        if (db.userVersion > 10 || db.userVersion < 0) {
           throw StateError('Versão da base incompatível.');
         }
         if (db.userVersion == 0) {
@@ -79,6 +79,13 @@ class ListasStore extends ChangeNotifier {
             "ALTER TABLE linhas_compra ADD COLUMN modo_preco TEXT NOT NULL DEFAULT 'unitario' CHECK(modo_preco IN ('unitario','porReferencia','total'))",
           );
           db.userVersion = 9;
+        }
+        if (db.userVersion == 9) {
+          // Bases anteriores guardavam o valor, mas não a confirmação de gratuidade.
+          db.execute(
+            "ALTER TABLE linhas_compra ADD COLUMN zero_confirmado INTEGER NOT NULL DEFAULT 0 CHECK(zero_confirmado IN (0,1))",
+          );
+          db.userVersion = 10;
         }
       });
       final prefs = db

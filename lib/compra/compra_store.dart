@@ -34,6 +34,7 @@ typedef LinhaCompra = ({
   String observacao,
   int? precoCentavos,
   ModoPreco modo,
+  bool zeroAConfirmar,
 });
 
 class CondicaoDaCompra implements Exception {
@@ -77,18 +78,23 @@ extension ComprasLocais on ListasStore {
       _lerLinha(r),
   ];
 
-  LinhaCompra _lerLinha(Row r) => (
-    id: r['id'] as int,
-    produtoId: r['produto_id'] as int,
-    nome: r['nome'] as String,
-    quantidadeMilesimos: r['quantidade_milesimos'] as int,
-    unidade: r['unidade'] as String,
-    marca: r['marca'] as String,
-    embalagem: r['embalagem'] as String,
-    observacao: r['observacao'] as String,
-    precoCentavos: r['preco_centavos'] as int?,
-    modo: ModoPreco.values.byName(r['modo_preco'] as String),
-  );
+  LinhaCompra _lerLinha(Row r) {
+    final valor = r['preco_centavos'] as int?;
+    final pendente = valor == 0 && r['zero_confirmado'] == 0;
+    return (
+      id: r['id'] as int,
+      produtoId: r['produto_id'] as int,
+      nome: r['nome'] as String,
+      quantidadeMilesimos: r['quantidade_milesimos'] as int,
+      unidade: r['unidade'] as String,
+      marca: r['marca'] as String,
+      embalagem: r['embalagem'] as String,
+      observacao: r['observacao'] as String,
+      precoCentavos: pendente ? null : valor,
+      zeroAConfirmar: pendente,
+      modo: ModoPreco.values.byName(r['modo_preco'] as String),
+    );
+  }
 
   /// Todas as linhas, o seletor e o cabeçalho vêm da mesma versão da sessão.
   ({
