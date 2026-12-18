@@ -22,7 +22,7 @@ Tickets afetados — H01, H03, P03.
 
 ## Q4 · Como arredondar frações de centavo?
 
-Propor arredondar metade para cima por linha antes de somar. Duas linhas de R$ 0,025 dariam R$ 0,06, contra R$ 0,05 ao arredondar só o agregado. Validar precisão das quantidades fracionárias e limites de entrada.
+**Confirmado pelo dono do produto.** Arredondar cada subtotal ao centavo mais próximo, com meio centavo para cima, antes de somar. Duas linhas de R$ 0,025 geram R$ 0,03 cada e total de R$ 0,06.
 
 Tickets afetados — C03.
 

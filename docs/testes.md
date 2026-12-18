@@ -96,7 +96,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-c03-01"></a>
 
-**T-C03-01.** Coca a R$ 10 em Bebidas e 5 detergentes a R$ 2 em Limpeza dão R$ 10 por corredor e R$ 20 no total fixo. Para 630 g a R$ 28,35 no modo total exibir R$ 45/kg mantendo R$ 28,35.
+**T-C03-01.** Duas linhas de R$ 0,025 devem totalizar R$ 0,06, após arredondar cada uma para R$ 0,03. Coca a R$ 10 em Bebidas e 5 detergentes a R$ 2 em Limpeza dão R$ 10 por corredor e R$ 20 no total fixo. Para 630 g a R$ 28,35 no modo total exibir R$ 45/kg mantendo R$ 28,35.
 
 <a id="t-c03-02"></a>
 

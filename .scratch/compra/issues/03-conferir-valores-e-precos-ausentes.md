@@ -4,7 +4,7 @@ Status: needs-info
 
 Blocked by: [C02](02-marcar-produtos-e-acrescentar-variacoes.md)
 
-Decisão humana antes de concluir — Q2, Q4, Q5. Prosseguir nos critérios independentes.
+Decisão humana antes de concluir — Q2, Q5. Prosseguir nos critérios independentes.
 
 ## Objetivo e contexto
 

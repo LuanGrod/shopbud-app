@@ -14,6 +14,6 @@ Propor centavos para dinheiro e escala explícita para medidas. Guardar modo de 
 
 ## Consequências, riscos e verificação
 
-Congelar no registro quantidade, unidade, embalagem, preço de entrada e subtotal. Revisar escala de unidades fracionárias, arredondamento e alteração de quantidade antes de fixar o formato persistido.
+Congelar no registro quantidade, unidade, embalagem, preço de entrada e subtotal. Q4 confirmada: arredondar cada linha ao centavo mais próximo, com metade para cima. Somar os subtotais já arredondados.
 
 [Fontes do projeto](../README.md)
