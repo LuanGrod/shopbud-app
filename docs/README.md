@@ -8,7 +8,7 @@ As duas páginas de origem estão preservadas na íntegra em `docs/fontes/`. Seu
 
 ## Retomar o trabalho
 
-Comece pela [especificação do ambiente de desenvolvimento](../.scratch/ambiente/spec.md). O E01 foi concluído com o Galaxy S24 reconhecido por Wi-Fi no ADB e no Flutter. O próximo ticket é E02, que inicializa e valida o projeto Flutter. Em seguida, L01 entrega a primeira funcionalidade de listas. Leia o [glossário](../GLOSSARY.md), o [modelo relacional](modelo.md) e a história vinculada ao ticket. Escolha os próximos tickets pelas dependências, consultando as [questões de produto](questoes.md). A [matriz](rastreabilidade.md) liga cada critério ao [plano de testes](testes.md).
+Comece pela [especificação do ambiente de desenvolvimento](../.scratch/ambiente/spec.md). E01 e E02 estão concluídos. A base Flutter para Android foi instalada e aberta no Galaxy S24 por Wi-Fi. O próximo ticket é [L01 · Criar a lista e ordenar corredores](../.scratch/listas/issues/01-criar-a-lista-e-ordenar-corredores.md). Leia o [glossário](../GLOSSARY.md), o [modelo relacional](modelo.md) e a história vinculada ao ticket. Escolha os próximos tickets pelas dependências, consultando as [questões de produto](questoes.md). A [matriz](rastreabilidade.md) liga cada critério ao [plano de testes](testes.md).
 
 ## Fontes e precedência
 
