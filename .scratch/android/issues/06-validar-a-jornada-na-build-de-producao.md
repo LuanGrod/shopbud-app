@@ -18,6 +18,8 @@ Como pessoa que faz compras, quero confiar que consigo fazer a compra inteira no
 
 ## Como verificar
 
+Executar com o dono do S24 uma única rodada física. Incluir a criação, renomeação, reabertura e exclusão da lista de ensaio de [T-L01-01](../../../docs/testes.md#t-l01-01). Mudanças de rede, permissões e configurações do telefone ficam a cargo dele.
+
 - Instalar em modo avião a partir do pacote disponível, criar modelo, usar voz/OCR, comprar, retomar, finalizar e consultar. Repetir com permissões recusadas. Atualizar sobre base anterior de teste com compra ativa e histórico. Conferir o mesmo corredor, modelos e valores após reinício. [T-A06-01](../../../docs/testes.md#t-a06-01)
 
 - Em instalação limpa sem conectividade nem sessão de usuário, percorrer criação, confirmação e consultas. Conferir o resultado após reiniciar ainda em modo avião. [T-A06-02](../../../docs/testes.md#t-a06-02)

@@ -12,7 +12,7 @@ Inicie um subagente novo por ticket, em ordem de dependência. Depois do commit 
 
 ## Galaxy S24
 
-O acesso ao aparelho se limita ao Shopbud. Restrinja instalação, execução, consultas e testes ao pacote do aplicativo. Qualquer teste que exija mudar configurações do sistema ou interagir com outro aplicativo depende da atuação do dono do telefone. Prefira simular essas condições nos testes do notebook.
+Concentre os testes físicos em A06. Valide os tickets anteriores no notebook e registre no A06 os cenários que dependem de hardware. O acesso ao aparelho se limita ao Shopbud. Restrinja instalação, execução, consultas e testes ao pacote do aplicativo. Qualquer teste que exija mudar configurações do sistema ou interagir com outro aplicativo depende da atuação do dono do telefone. Prefira simular essas condições nos testes do notebook.
 
 ## Agent skills
 
