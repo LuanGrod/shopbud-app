@@ -68,7 +68,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-c01-01"></a>
 
-**T-C01-01.** Tentar iniciar sem modelo, criar um e tocar iniciar duas vezes. Editar depois o modelo e verificar que o percurso copiado continua o mesmo.
+**T-C01-01.** Tentar iniciar sem modelo e com uma lista sem corredores. Adicionar um corredor vazio e tocar iniciar duas vezes. Editar depois o modelo e verificar que o percurso copiado continua o mesmo.
 
 <a id="t-c01-02"></a>
 
@@ -106,7 +106,7 @@ Registrar versão da build e da base de partida, aparelho, permissões, passos, 
 
 <a id="t-h01-01"></a>
 
-**T-H01-01.** Com duas marcas positivas, deixar uma sem preço. Ver bloqueio, informar preço, manter terceira linha zero sem preço. Confirmar e encontrar só as duas marcas.
+**T-H01-01.** Com todas as quantidades em zero, conferir bloqueio e opção de descarte sem gasto. Com duas marcas positivas, deixar uma sem preço. Ver bloqueio, informar preço, manter terceira linha zero sem preço. Confirmar e encontrar só as duas marcas.
 
 <a id="t-h01-02"></a>
 
