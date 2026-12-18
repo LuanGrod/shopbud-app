@@ -59,13 +59,8 @@ class _NomeDialogState extends State<NomeDialog> {
         errorText: erro,
         suffixIcon: widget.permiteDitado
             ? BotaoDitarNome(
-                aplicar: (valor) {
-                  texto.value = TextEditingValue(
-                    text: valor,
-                    selection: TextSelection.collapsed(offset: valor.length),
-                  );
-                  setState(() => erro = null);
-                },
+                controller: texto,
+                aoPreencher: () => setState(() => erro = null),
               )
             : null,
       ),

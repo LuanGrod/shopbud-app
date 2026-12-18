@@ -218,13 +218,8 @@ class _AdicionarProdutoState extends State<_AdicionarProduto> {
             decoration: InputDecoration(
               labelText: 'Nome do produto',
               suffixIcon: BotaoDitarNome(
-                aplicar: (valor) {
-                  texto.value = TextEditingValue(
-                    text: valor,
-                    selection: TextSelection.collapsed(offset: valor.length),
-                  );
-                  setState(() => erro = null);
-                },
+                controller: texto,
+                aoPreencher: () => setState(() => erro = null),
               ),
               errorText: erro,
             ),

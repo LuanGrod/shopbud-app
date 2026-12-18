@@ -6,8 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:record/record.dart';
 
 class BotaoDitarNome extends StatelessWidget {
-  const BotaoDitarNome({super.key, required this.aplicar});
-  final ValueChanged<String> aplicar;
+  const BotaoDitarNome({
+    super.key,
+    required this.controller,
+    required this.aoPreencher,
+  });
+  final TextEditingController controller;
+  final VoidCallback aoPreencher;
 
   @override
   Widget build(BuildContext context) => IconButton(
@@ -18,7 +23,12 @@ class BotaoDitarNome extends StatelessWidget {
         context: context,
         builder: (_) => const _CapturarNome(),
       );
-      if (context.mounted && texto != null) aplicar(texto);
+      if (!context.mounted || texto == null) return;
+      controller.value = TextEditingValue(
+        text: texto,
+        selection: TextSelection.collapsed(offset: texto.length),
+      );
+      aoPreencher();
     },
   );
 }
@@ -40,7 +50,9 @@ class _CapturarNomeState extends State<_CapturarNome>
   Timer? prazo;
   var etapa = _Etapa.preparar;
   String mensagem = '';
-  bool get aberto => mounted && ModalRoute.of(context)?.isCurrent == true;
+  bool liberado = false;
+  bool get aberto =>
+      !liberado && mounted && ModalRoute.of(context)?.isCurrent == true;
 
   @override
   void initState() {
@@ -68,6 +80,11 @@ class _CapturarNomeState extends State<_CapturarNome>
       if (!aberto) return;
       assinatura = stream.listen(
         audio.add,
+        onDone: () {
+          if (etapa == _Etapa.ouvir) {
+            falhar('A captura foi interrompida. Você pode digitar o nome.');
+          }
+        },
         onError: (_) {
           falhar('A captura foi interrompida. Você pode digitar o nome.');
         },
@@ -88,7 +105,7 @@ class _CapturarNomeState extends State<_CapturarNome>
       if (!aberto || etapa != _Etapa.transcrever) return;
       final texto = await const MethodChannel('shopbud/ditado')
           .invokeMethod<String>('transcrever', audio.takeBytes());
-      if (!aberto) return;
+      if (!mounted || !aberto) return;
       if (texto == null || texto.trim().isEmpty) {
         falhar('Nenhuma fala reconhecida. Tente novamente ou digite o nome.');
       } else {
@@ -102,7 +119,7 @@ class _CapturarNomeState extends State<_CapturarNome>
   void falhar(String descricao) {
     if (!aberto) return;
     prazo?.cancel();
-    if (etapa == _Etapa.ouvir) unawaited(gravador.cancel());
+    liberarCaptura();
     setState(() {
       etapa = _Etapa.erro;
       mensagem = descricao;
@@ -111,34 +128,61 @@ class _CapturarNomeState extends State<_CapturarNome>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused && aberto) Navigator.pop(context);
+    if (state == AppLifecycleState.paused && aberto) {
+      liberarCaptura();
+      Navigator.pop(context);
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    prazo?.cancel();
-    assinatura?.cancel();
-    gravador.dispose();
+    liberarCaptura();
     super.dispose();
   }
 
+  void liberarCaptura() {
+    if (liberado) return;
+    liberado = true;
+    prazo?.cancel();
+    assinatura?.cancel();
+    audio.clear();
+    unawaited(_fecharMicrofone());
+  }
+
+  Future<void> _fecharMicrofone() async {
+    try {
+      try {
+        if (etapa == _Etapa.ouvir) await gravador.cancel();
+      } finally {
+        await gravador.dispose();
+      }
+    } on Exception {
+      // O Android pode já ter encerrado a fonte por revogação ou interrupção.
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ditar nome'),
-    content: Text(switch (etapa) {
-      _Etapa.preparar => 'Preparando o microfone…',
-      _Etapa.ouvir => 'Fale o nome e toque em Concluir.',
-      _Etapa.transcrever => 'Transcrevendo no aparelho…',
-      _Etapa.erro => mensagem,
-    }),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(etapa == _Etapa.erro ? 'Digitar' : 'Cancelar'),
-      ),
-      if (etapa == _Etapa.ouvir)
-        FilledButton(onPressed: concluir, child: const Text('Concluir')),
-    ],
+  Widget build(BuildContext context) => PopScope<String>(
+    onPopInvokedWithResult: (saiu, _) {
+      if (saiu) liberarCaptura();
+    },
+    child: AlertDialog(
+      title: const Text('Ditar nome'),
+      content: Text(switch (etapa) {
+        _Etapa.preparar => 'Preparando o microfone…',
+        _Etapa.ouvir => 'Fale o nome e toque em Concluir.',
+        _Etapa.transcrever => 'Transcrevendo no aparelho…',
+        _Etapa.erro => mensagem,
+      }),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(etapa == _Etapa.erro ? 'Digitar' : 'Cancelar'),
+        ),
+        if (etapa == _Etapa.ouvir)
+          FilledButton(onPressed: concluir, child: const Text('Concluir')),
+      ],
+    ),
   );
 }

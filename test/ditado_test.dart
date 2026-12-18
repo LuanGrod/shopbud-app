@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,24 +9,43 @@ import 'package:shopbud/main.dart';
 
 class _Microfone extends RecordPlatform {
   bool permitido = true;
+  var cancelamentos = 0;
+  late StreamController<Uint8List> entrada;
   @override
   Future<void> create(String recorderId) async {}
   @override
   Future<void> dispose(String recorderId) async {}
+
+  @override
+  Future<void> cancel(String recorderId) async {
+    cancelamentos++;
+  }
+
   @override
   Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
       permitido;
   @override
   Future<bool> isRecording(String recorderId) async => false;
   @override
-  Future<String?> stop(String recorderId) async => null;
+  Future<String?> stop(String recorderId) async {
+    await entrada.close();
+    return null;
+  }
+
   @override
   Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
   @override
   Future<Stream<Uint8List>> startStream(
     String recorderId,
     RecordConfig config,
-  ) async => Stream.value(Uint8List.fromList([0, 0, 12, 0]));
+  ) async {
+    expect(config.sampleRate, 16000);
+    expect(config.numChannels, 1);
+    expect(config.encoder, AudioEncoder.pcm16bits);
+    entrada = StreamController<Uint8List>();
+    return entrada.stream;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -43,7 +61,11 @@ void main() {
       const canal = MethodChannel('shopbud/ditado');
       final mensagens = tester.binding.defaultBinaryMessenger;
       var transcricao = 'Bebidas';
-      mensagens.setMockMethodCallHandler(canal, (call) async => transcricao);
+      mensagens.setMockMethodCallHandler(canal, (call) async {
+        expect(call.method, 'transcrever');
+        expect(call.arguments, [0, 0, 12, 0]);
+        return transcricao;
+      });
       addTearDown(() => mensagens.setMockMethodCallHandler(canal, null));
 
       final store = ListasStore.abrir(':memory:')
@@ -57,6 +79,8 @@ void main() {
 
       Future<void> ditar() async {
         await tocar(find.byTooltip('Ditar nome'));
+        microfone.entrada.add(Uint8List.fromList([0, 0, 12, 0]));
+        await tester.pump();
         await tocar(find.text('Concluir'));
       }
 
@@ -85,6 +109,22 @@ void main() {
       await tester.pumpAndSettle();
       await tocar(find.byTooltip('Ditar nome'));
       await tocar(find.text('Cancelar').last);
+      await tocar(find.byTooltip('Ditar nome'));
+      await microfone.entrada.close();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('captura foi interrompida'), findsOneWidget);
+      await tocar(find.text('Digitar'));
+      await tocar(find.byTooltip('Ditar nome'));
+      final antes = microfone.cancelamentos;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.idle();
+      expect(microfone.cancelamentos, antes + 1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
       microfone.permitido = false;
       await tocar(find.byTooltip('Ditar nome'));
       await tocar(find.text('Digitar'));
