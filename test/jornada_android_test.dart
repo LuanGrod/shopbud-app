@@ -89,7 +89,12 @@ void main() {
       addTearDown(s.dispose);
       final lista = s.listas().single;
       expect(lista.nome, 'Filial ensaio');
-      expect(s.corredores(lista.id).map((v) => v.nome), ['Bebidas', 'Padaria']);
+      final corredores = s.corredores(lista.id);
+      expect(corredores.map((v) => v.nome), ['Bebidas', 'Padaria']);
+      expect(s.produtosDoCorredor(corredores.first.id).map((p) => p.nome), [
+        'Suco',
+      ]);
+      expect(s.produtosDoCorredor(corredores.last.id), isEmpty);
       final ativa = s.compraAtiva()!;
       final percurso = s.percursoDaCompra(ativa.id);
       expect(percurso[ativa.posicaoAtual].nome, 'Padaria');
