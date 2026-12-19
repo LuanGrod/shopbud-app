@@ -33,3 +33,5 @@ Siga o [roteiro único de aceite no Galaxy S24](../../../docs/aceite-s24.md). El
 **Aceite físico pendente.** Registrar os resultados relatados no roteiro antes de concluir. A suíte do notebook não substitui voz e câmera reais, permissões, painel de notificações, instalação, atualização, reinício e leitura no S24.
 
 **Auditorias de aceite e qualidade.** A revisão reordenou o roteiro para preservar compras pessoais ativas e aferir morte do processo, reinício offline, latência do ditado e consulta de preço com teclado. O teste de migração passou a conferir também os vínculos do modelo original e o corredor vazio.
+
+**Preparação do S24.** A build de ensaio anterior, versão 0.1.0 (1), foi instalada por atualização que preserva os dados de `com.example.shopbud`. O APK final (2) usa o mesmo certificado. Aguardar a indicação do dono de que a compra ativa está preparada ou de que prefere seguir diretamente para a versão final.
